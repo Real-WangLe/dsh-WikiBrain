@@ -28,9 +28,9 @@ generated:
   - by: agent:wiki-brain/deepseek-flash
     at: 2026-12-14T13:45:24+08:00
 verified:
-  - by: human:wangle
+  - by: human:reviewer
     at: 2026-12-14T10:58:07+08:00
-  - by: human:wangle
+  - by: human:reviewer
     at: 2026-12-14T13:56:32+08:00
 x-wiki-brain-content-hash: sha256:ff221e6ad3fbe7533b827752751a076bba526f68f6d491d9c29e637ae75738e1
 sources:

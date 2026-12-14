@@ -31,11 +31,11 @@ generated:
   - by: agent:wiki-brain/deepseek-v4.1-flash
     at: 2026-12-14T15:00:15+08:00
 verified:
-  - by: human:wangle
+  - by: human:reviewer
     at: 2026-12-14T10:58:13+08:00
-  - by: human:wangle
+  - by: human:reviewer
     at: 2026-12-14T13:57:36+08:00
-  - by: human:wangle
+  - by: human:reviewer
     at: 2026-12-14T15:16:44+08:00
 x-wiki-brain-content-hash: sha256:1aafd7e9d39c0a6c8fca864c2e6ff2cf1d41554db8b888750fe097acf9678cd7
 sources:

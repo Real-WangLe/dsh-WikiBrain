@@ -22,7 +22,7 @@ generated:
   - by: agent:wiki-brain/deepseek-flash
     at: 2026-12-14T13:46:30+08:00
 verified:
-  by: human:wangle
+  by: human:reviewer
   at: 2026-12-14T13:58:04+08:00
 x-wiki-brain-content-hash: sha256:b553dabcfe934caa898389bddfbbe3a3646cff5fc4c2277092938cdea997f02b
 sources:

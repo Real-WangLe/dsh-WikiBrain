@@ -92,6 +92,8 @@ for (const file of walk(target)) {
   const text = fs.readFileSync(file, 'utf8');
   let next = text;
   for (const [from, to] of TERMS) next = next.split(from).join(to);
+  // 复核人姓名属于个人信息：`human:<name>` 一律匿名成 `human:reviewer`（不写死任何用户名）。
+  next = next.replace(/human:(?!reviewer\b)[A-Za-z0-9._-]+/g, 'human:reviewer');
   if (next !== text) {
     fs.writeFileSync(file, next);
     sanitized += 1;

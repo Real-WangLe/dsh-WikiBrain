@@ -12,7 +12,7 @@ generated:
   - by: agent:wiki-brain/deepseek-v4.1-flash
     at: 2026-12-14T12:07:38+08:00
 verified:
-  by: human:wangle
+  by: human:reviewer
   at: 2026-12-14T13:59:05+08:00
 x-wiki-brain-content-hash: sha256:4d39b33972c67afbf3da3a272b890a222a98f635830609ed080b874b1e684f32
 sources:

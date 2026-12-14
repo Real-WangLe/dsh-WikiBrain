@@ -27,11 +27,11 @@ generated:
   - by: agent:wiki-brain/deepseek-v4.1-flash
     at: 2026-12-14T15:08:56+08:00
 verified:
-  - by: human:wangle
+  - by: human:reviewer
     at: 2026-12-14T10:58:22+08:00
-  - by: human:wangle
+  - by: human:reviewer
     at: 2026-12-14T13:59:09+08:00
-  - by: human:wangle
+  - by: human:reviewer
     at: 2026-12-14T15:16:58+08:00
 x-wiki-brain-content-hash: sha256:8b174d53903a088a466e019dd44eb6f54771e8d38607069315b55b9a1fe4b9fe
 sources:

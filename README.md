@@ -16,7 +16,10 @@
   <sub>中文 | <a href="README-EN.md">English</a></sub>
 </div>
 
-![知识星图首屏](docs/screenshots/01-overview.png)
+<p align="center">
+  <img src="docs/screenshots/01-overview.png" alt="知识星图全貌：左栏导航、中间 3D 星图、右侧 AI 问答" />
+</p>
+<p align="center"><sub>一屏全貌：左栏导航 · 中间按页面链接自动排布的 3D 知识星图 · 右侧带引用的 AI 问答（截图为随插件发布的 351 页示例知识库）</sub></p>
 
 ---
 
@@ -36,7 +39,7 @@
 
 | 能力 | 说明 |
 |---|---|
-| 知识库管理 | 干净安装的第一屏就是「开始使用」：只填知识库名称即可建库。设置里列出根目录下所有库，点一下切换；可以再新建一个，也可以在行右侧删除（二次确认：手打库名后物理删除整个目录）。**装完自带一份可用的示例知识库**「LLM 通用知识库」（约 350 页、六类齐全，安装时播种到 `$DSH_HOME/wiki-brain/`，只播一次、不覆盖同名库、可用 `seedExample: false` 关闭）；另有「打开离线演示」入口（`?demo=1`）内置 33 页前端演示数据，供未登录/加载失败时预览界面 |
+| 知识库管理 | **装完即用**：自带示例知识库「LLM 通用知识库」（约 350 页、六类齐全，安装时播种到 `$DSH_HOME/wiki-brain/`，只播一次、不覆盖同名库、可用 `seedExample: false` 关闭）。设置里列出根目录下所有库，点一下切换；可以再新建一个，也可以在行右侧删除（二次确认：手打库名后物理删除整个目录）。另有「打开离线演示」入口（`?demo=1`）内置 33 页前端演示数据，供未登录/加载失败时预览界面 |
 | 模型选择 | 设置里列出 DSH 已配置的渠道与模型，可以给**当前知识库**单独指定一个（存在 `.wiki-brain/model.json`），也可以一键回到「跟随 DSH 默认」；不碰你的会话默认模型 |
 | 资料入库 | 「从本机导入…」选多个文件或整个文件夹，复制进该库的 `raw/`（同名跳过、不覆盖）；也可以在文件管理器里直接扔进 `raw/` |
 | 知识编译 | 两阶段（规划 → 逐页写入）：先「预览改动」看会新建/更新哪些页（只算不写），确认后「写入」；内容哈希幂等、失败零写入、断点续跑 |
@@ -54,26 +57,26 @@
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/screenshots/02-ask-conflict.png" alt="矛盾对比" /></td>
-    <td width="50%"><img src="docs/screenshots/03-start.png" alt="开始使用" /></td>
+    <td width="50%"><img src="docs/screenshots/02-ask.png" alt="带引用的 AI 问答" /></td>
+    <td width="50%"><img src="docs/screenshots/03-detail.png" alt="页面详情" /></td>
   </tr>
   <tr>
-    <td align="center"><sub>资料互相矛盾时显式标出，两边原话并排</sub></td>
-    <td align="center"><sub>干净安装第一屏：新建知识库（装好是空的）</sub></td>
+    <td align="center"><sub>带引用问答：先亮依据（可点回页面），再给分步答案，可复制 Markdown</sub></td>
+    <td align="center"><sub>页面详情：正文 / 类型与信任状态 / 标签 / 出链入链 / 复核与历史</sub></td>
   </tr>
   <tr>
-    <td colspan="2"><img src="docs/screenshots/04-import.png" alt="从本机导入到 raw/" /></td>
+    <td colspan="2"><img src="docs/screenshots/04-import.png" alt="资料面板：导入文件或文件夹到 raw/" /></td>
   </tr>
   <tr>
-    <td colspan="2" align="center"><sub>「导入文件 / 导入文件夹」把资料复制进该库的 raw/，同名跳过、不覆盖</sub></td>
+    <td colspan="2" align="center"><sub>资料面板：「导入文件 / 导入文件夹」把资料复制进该库的 <code>raw/</code>，同名跳过；预览只算不写，写入才落盘</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/screenshots/05-settings.png" alt="设置" /></td>
-    <td width="50%"><img src="docs/screenshots/06-review.png" alt="待确认就地预览" /></td>
+    <td width="50%"><img src="docs/screenshots/05-settings.png" alt="设置：多库 / 模型 / 吸附系数" /></td>
+    <td width="50%"><img src="docs/screenshots/06-palette.png" alt="配色菜单：A / B / C 与新建方案" /></td>
   </tr>
   <tr>
     <td align="center"><sub>设置：多库切换、新建/删除、给本库指定模型、类型吸附系数滑杆</sub></td>
-    <td align="center"><sub>待确认：右侧文档面板读正文，面板里直接标记已复核</sub></td>
+    <td align="center"><sub>配色：上拉菜单切换 A / B / C，新建自定义方案，调色盘实时微调</sub></td>
   </tr>
 </table>
 

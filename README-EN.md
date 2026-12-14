@@ -16,7 +16,10 @@
   <sub><a href="README.md">中文</a> | English</sub>
 </div>
 
-![Knowledge star map](docs/screenshots/01-overview.png)
+<p align="center">
+  <img src="docs/screenshots/01-overview.png" alt="Knowledge star map: left rail, 3D graph, cited AI panel" />
+</p>
+<p align="center"><sub>One screen: left rail · 3D knowledge star map laid out by page links · cited AI Q&amp;A on the right (screenshot: the 351-page example base shipped with the plugin)</sub></p>
 
 ---
 
@@ -57,26 +60,26 @@ The idea follows the **LLM Wiki pattern** (Karpathy, Apr 2026) and the **Open Kn
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/screenshots/02-ask-conflict.png" alt="Conflict card" /></td>
-    <td width="50%"><img src="docs/screenshots/03-start.png" alt="Get started" /></td>
+    <td width="50%"><img src="docs/screenshots/02-ask.png" alt="Cited AI answer" /></td>
+    <td width="50%"><img src="docs/screenshots/03-detail.png" alt="Page detail" /></td>
   </tr>
   <tr>
-    <td align="center"><sub>Contradictions are shown explicitly, quotes from both sides</sub></td>
-    <td align="center"><sub>Clean install: create a knowledge base (empty by default)</sub></td>
+    <td align="center"><sub>Cited answers: evidence first (click to jump back), then steps — copyable as Markdown</sub></td>
+    <td align="center"><sub>Page detail: body, type &amp; trust state, tags, out/in links, review and history</sub></td>
   </tr>
   <tr>
-    <td colspan="2"><img src="docs/screenshots/04-import.png" alt="Import into raw/" /></td>
+    <td colspan="2"><img src="docs/screenshots/04-import.png" alt="Documents panel: import files or a folder into raw/" /></td>
   </tr>
   <tr>
-    <td colspan="2" align="center"><sub>"Import files / Import folder" copies documents into that base's raw/ (same names skipped)</sub></td>
+    <td colspan="2" align="center"><sub>Documents panel: "Import files / Import folder" copies documents into that base's <code>raw/</code> (same names skipped); preview only plans, writing persists</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/screenshots/05-settings.png" alt="Settings" /></td>
-    <td width="50%"><img src="docs/screenshots/06-review.png" alt="Inline review" /></td>
+    <td width="50%"><img src="docs/screenshots/05-settings.png" alt="Settings: bases, model, cohesion" /></td>
+    <td width="50%"><img src="docs/screenshots/06-palette.png" alt="Palette menu: A / B / C and a new scheme" /></td>
   </tr>
   <tr>
-    <td align="center"><sub>Settings: switch/create/delete bases, pick a model, type-cohesion slider</sub></td>
-    <td align="center"><sub>Review queue: read the body in the document panel, mark reviewed there</sub></td>
+    <td align="center"><sub>Settings: switch/create/delete bases, pick a model for this base, type-cohesion slider</sub></td>
+    <td align="center"><sub>Colours: switch A / B / C in the drop-up menu, create your own scheme, live-tune in the colour lab</sub></td>
   </tr>
 </table>
 
