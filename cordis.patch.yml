@@ -20,7 +20,8 @@
       config:
         root: !!js dshHomePath('wiki-brain')
         askMaxTokens: 3200
-        ingestMaxTokens: 6000
+        # null = 不设插件上限，跟随 DSH 模型配置（与 lib/host/config.js 的默认值一致）
+        ingestMaxTokens: null
         askTimeoutMs: 120000
         ingestTimeoutMs: 300000
         concurrency: 3

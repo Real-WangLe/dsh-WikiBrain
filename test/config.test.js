@@ -3,6 +3,7 @@ import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import YAML from 'yaml';
 
 import {
   DEFAULT_CONFIG,
@@ -186,6 +187,22 @@ test('resolveKb：省略 name / 找不到 → 第一个；空列表 → KB_NOT_F
   assert.equal(resolveKb(list, 'missing').name, 'a');
   assertThrowsCode('KB_NOT_FOUND', () => resolveKb([], 'a'));
   assertThrowsCode('KB_NOT_FOUND', () => resolveKb(null));
+});
+
+test('bundle patch 不把 ingestMaxTokens 固定成 6000（null/缺省 = 跟随 DSH 模型）', async () => {
+  const text = await fs.readFile(path.join(REPO, 'cordis.patch.yml'), 'utf8');
+  // 文件里的 root 用了 !!js 表达式；测试只关心 config 的普通标量。
+  const jsTag = { tag: 'tag:yaml.org,2002:js', resolve: (source) => source };
+  const doc = YAML.parse(text, { customTags: [jsTag] });
+  const row = doc
+    .flatMap((item) => (Array.isArray(item?.insert) ? item.insert : []))
+    .find((item) => item?.id === 'wiki-brain');
+  assert.ok(row, 'bundle patch 应包含 wiki-brain 插入项');
+  const value = row.config?.ingestMaxTokens;
+  assert.ok(
+    value === null || value === undefined,
+    `bundle patch 仍给 ingestMaxTokens 固定了 ${value}，会覆盖插件默认值并卡死大页输出`,
+  );
 });
 
 test('示例库播种配置：可关闭、可改库名与资产目录、非法值拒绝', () => {
