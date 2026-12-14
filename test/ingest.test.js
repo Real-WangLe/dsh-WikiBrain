@@ -137,7 +137,7 @@ function stubLlm({ plan, write, delayMs = 0 } = {}) {
       const kind = String(opts.system).startsWith(PLAN_SYSTEM_PROMPT) ? 'plan' : 'write';
       const n = counts[kind];
       counts[kind] += 1;
-      calls.push({ kind, n, system: opts.system, messages: opts.messages });
+      calls.push({ kind, n, system: opts.system, messages: opts.messages, maxContinuations: opts.maxContinuations });
       const spec = kind === 'plan' ? plan : write;
       const item = typeof spec === 'function' ? await spec({ ...opts, n, kind }) : Array.isArray(spec) ? spec[Math.min(n, spec.length - 1)] : spec;
       if (item instanceof Error) throw item;
@@ -926,6 +926,8 @@ test('16b. 写页输出被输出上限截断 → 反馈里点名「截断」并�
   assert.equal(result.written.length, 1);
   assert.equal(result.performance.truncated, 1, '遥测记一次截断');
   const writeCallsSeen = llm.calls.filter((call) => call.kind === 'write');
+  assert.equal(writeCallsSeen[0].maxContinuations, 3, '写页调用开启自动续写');
+  assert.equal(llm.calls.find((call) => call.kind === 'plan').maxContinuations, 3, '规划调用也开启自动续写');
   const retryUser = String(/** @type {any} */ (writeCallsSeen[1]).messages[0].content);
   assert.match(retryUser, /输出被模型输出上限截断/);
   assert.match(retryUser, /压缩/);

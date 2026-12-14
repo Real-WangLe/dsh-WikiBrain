@@ -140,6 +140,7 @@ test('正常调用：汇编 text/usage、finish=stop、不设 purpose、透传 s
     truncated: false,
     maxTokens: 256,
     attempts: 1,
+    continuations: 0,
   })
   assert.equal(llm.calls.length, 1)
   const options = llm.calls[0]
@@ -440,6 +441,93 @@ test('json 解析失败且输出逼近 maxTokens → err.truncated=true', async 
     assert.equal(err.truncated, true)
     return true
   })
+})
+
+// ---------------------------------------------------------------- 截断续写
+
+test('json 模式被截断 → 自动续写拼接后续分片并解析成功', async () => {
+  const llm = fakeLlm([
+    textStream({
+      text: '{"frontmatter":{"title":"分页"},"body":"前半段',
+      usage: { inputTokens: 100, outputTokens: 6000 },
+      finish: { kind: 'max-tokens' },
+    }),
+    textStream({
+      text: '后半段"}',
+      usage: { inputTokens: 120, outputTokens: 30 },
+      finish: { kind: 'stop' },
+    }),
+  ])
+  const client = makeClient(llm)
+  const messages = [{ role: 'user', content: '写一页' }]
+
+  const result = await client.call({
+    system: '你是写作者',
+    messages,
+    maxTokens: 6000,
+    json: true,
+    maxContinuations: 1,
+  })
+
+  assert.equal(result.text, '{"frontmatter":{"title":"分页"},"body":"前半段后半段"}')
+  assert.deepEqual(result.json, { frontmatter: { title: '分页' }, body: '前半段后半段' })
+  assert.equal(result.continuations, 1)
+  assert.equal(result.attempts, 2)
+  assert.deepEqual(result.usage, { input: 220, output: 6030 })
+  assert.equal(llm.calls.length, 2)
+  const secondMessages = llm.calls[1].messages
+  assert.equal(secondMessages.length, 3, '原对话 + 半截 assistant 输出 + 续写指令')
+  assert.equal(secondMessages[1].role, 'assistant')
+  assert.equal(secondMessages[1].content[0].text, '{"frontmatter":{"title":"分页"},"body":"前半段')
+  assert.equal(secondMessages[2].role, 'user')
+  assert.match(secondMessages[2].content[0].text, /紧接着断点/)
+})
+
+test('续写次数耗尽仍未收尾 → 抛带 truncated / text / continuations 的 LLM_BAD_JSON', async () => {
+  const llm = fakeLlm([
+    textStream({
+      text: '{"a":"1',
+      usage: { inputTokens: 10, outputTokens: 100 },
+      finish: { kind: 'max-tokens' },
+    }),
+    textStream({
+      text: '2',
+      usage: { inputTokens: 20, outputTokens: 100 },
+      finish: { kind: 'max-tokens' },
+    }),
+  ])
+  const client = makeClient(llm)
+
+  await assert.rejects(
+    client.call({ messages: [], maxTokens: 100, json: true, maxContinuations: 1 }),
+    (err) => {
+      assert.equal(err.code, 'LLM_BAD_JSON')
+      assert.equal(err.truncated, true)
+      assert.equal(err.text, '{"a":"12')
+      assert.equal(err.continuations, 1)
+      assert.equal(err.attempts, 2)
+      return true
+    },
+  )
+  assert.equal(llm.calls.length, 2)
+})
+
+test('不传 maxContinuations 时不续写：截断仍按原样抛错', async () => {
+  const llm = fakeLlm([
+    textStream({
+      text: '{"a":',
+      usage: { inputTokens: 10, outputTokens: 6000 },
+      finish: { kind: 'max-tokens' },
+    }),
+  ])
+  const client = makeClient(llm)
+
+  await assert.rejects(client.call({ messages: [], json: true, maxTokens: 6000 }), (err) => {
+    assert.equal(err.code, 'LLM_BAD_JSON')
+    assert.equal(err.truncated, true)
+    return true
+  })
+  assert.equal(llm.calls.length, 1)
 })
 
 // ---------------------------------------------------------------- 更多失败分支
