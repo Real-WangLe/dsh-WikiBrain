@@ -1,0 +1,31 @@
+{
+  "generatedAt": "2026-12-09T15:49:05.578Z",
+  "model": "deepseek/deepseek-v4.1-flash",
+  "suites": {
+    "ingest-plan": {
+      "cases": 14,
+      "pass": 14,
+      "rate": 1
+    },
+    "ingest-write": {
+      "cases": 14,
+      "pass": 14,
+      "rate": 1
+    },
+    "ask": {
+      "cases": 12,
+      "pass": 12,
+      "rate": 1
+    },
+    "lint-deep": {
+      "cases": 4,
+      "pass": 4,
+      "rate": 1
+    },
+    "vision": {
+      "cases": 5,
+      "pass": 5,
+      "rate": 1
+    }
+  }
+}

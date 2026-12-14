@@ -1,0 +1,203 @@
+/* styles-import.css —— 资料页增量样式。
+   在 styles.css / styles-panels.css 之后注入（main.js 的 <style> 拼接顺序），可直接覆盖旧规则。
+
+   本轮两件事：
+   1. 批量条：一行放完，右侧「预览 | 写入 | 清空」改成首尾相连的三段按钮组（等宽、无 gap）；
+   2. 执行结果 / 进度：从列表底部搬到批量条下方，作为面板滚动区里的 sticky 结果条。 */
+
+/* ═══════════ 一、批量条：全选 / 已选 N + 三段分段按钮组 ═══════════ */
+
+/* 一行、不换行：左「全选」「已选 N 份」，右三段等宽按钮组吃满剩余宽度。
+   372px 侧栏（内容宽 339px）下三段各约 78px。 */
+.panel-batch {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 5px;
+}
+.panel-batch [data-act="batch-all"] {
+  flex: none;
+  margin-left: 0;
+  padding: 4px 7px;
+  font-size: 12px;
+  border-radius: 7px;
+}
+.panel-batch .panel-count {
+  flex: 0 0 auto;
+  min-width: 0;
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+/* 分段按钮组：一条外边框，段间只留 1px 分隔线，左右两端才圆角。 */
+.batch-seg {
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 27px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: rgba(11, 17, 25, .55);
+  overflow: hidden;
+}
+.batch-seg .btn {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 100%;
+  margin: 0;
+  padding: 0 4px;
+  border: 0;
+  border-radius: 0;
+  justify-content: center;
+  font-size: 12px;
+  background: transparent;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.batch-seg .btn + .btn { box-shadow: inset 1px 0 0 var(--line); }
+/* 未勾选 / 执行中一律按灰色禁用态走（按钮本身带 .btn-primary 时也不抢强调色）。 */
+.batch-seg .btn:disabled { color: var(--muted); opacity: .55; }
+.batch-seg .btn:hover:not(:disabled) { background: var(--panel-2); }
+/* 勾选后「预览 / 写入」的强调态（沿用 .is-emph 语义，换成组内配色）。 */
+.batch-seg .btn.is-emph {
+  color: var(--accent);
+  background: rgba(72, 201, 232, .12);
+}
+.batch-seg .btn.btn-primary.is-emph { background: rgba(72, 201, 232, .18); }
+.batch-seg .btn.is-emph:hover:not(:disabled) { background: rgba(72, 201, 232, .22); }
+
+/* ═══════════ 二、执行结果条：批量条下方 + sticky ═══════════ */
+
+/* 容器贴在 .side-body 滚动区顶部；背景不透明，列表从它下面滚过去也不会透出来。 */
+.batch-dock {
+  position: sticky;
+  /* 负 top 让结果条贴到滚动区顶部（盖住 .side-body 的 14px 上内边距），
+     否则列表行会从上面那条缝里露出来。 */
+  top: -14px;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: -2px 0 0;
+  padding: 2px 0 7px;
+  background: var(--panel);
+  box-shadow: 0 12px 16px -14px rgba(0, 0, 0, .95);
+}
+.batch-dock .batch-box { margin-top: 0; }
+/* 摘要行在 372px 窄条里换行时尽量两句均分，别把「处」字甩到第二行。 */
+.batch-dock .result-summary { font-size: 12px; text-wrap: balance; word-break: keep-all; }
+/* 结果明细最多占视口 1/3，再多就在条里自己滚（错误行不会被折叠藏掉）。 */
+.batch-dock .batch-list {
+  max-height: 33vh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.batch-dock .import-progress { padding: 8px 10px; }
+
+/* 结果条标题行：标题 + 说明在左，关闭按钮在右。 */
+.plan-head-main {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.plan-head-main h4 { flex: none; }
+.plan-head-main .plan-note {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.batch-close {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+}
+.batch-close:hover:not(:disabled) { background: var(--panel-2); color: var(--text); }
+
+/* ── 面板说明（资料 / 待确认共用；替代重复的小标题） ───────────────────── */
+.panel-hint {
+  margin: 0 0 10px;
+  font-size: 12.5px;
+  line-height: 1.65;
+  color: var(--soft);
+}
+.panel-hint code {
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  font-family: var(--mono);
+  font-size: 11.5px;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+/* ── 写入结果：失败原因完整可读、可复制 ─────────────────────────────── */
+.batch-row.is-error { align-items: flex-start; }
+.batch-row.is-error .batch-note {
+  flex: 1 1 100%;
+  min-width: 0;
+  color: var(--red);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 7.5em;
+  overflow: auto;
+}
+.batch-note.is-copyable { cursor: copy; }
+.batch-copy {
+  flex: none;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: var(--panel-2);
+  color: var(--soft);
+  font-size: 11.5px;
+}
+.batch-copy:hover:not(:disabled) { color: var(--text); border-color: var(--line-strong, var(--line)); }
+.batch-copy:disabled { opacity: .45; }
+.batch-copy-out { position: fixed; left: -9999px; top: 0; opacity: 0; }
+
+/* ── 删除原始资料：二次确认对话框 ───────────────────────────────────── */
+.raw-del-dialog { position: fixed; inset: 0; z-index: 60; }
+.raw-del-backdrop { position: absolute; inset: 0; background: rgba(4, 8, 13, .55); }
+.raw-del-card {
+  position: relative;
+  width: min(380px, calc(100vw - 40px));
+  margin: 18vh auto 0;
+  padding: 14px 16px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, .55);
+}
+.raw-del-title { margin: 0 0 6px; font-size: 14px; color: var(--text); }
+.raw-del-hint { margin: 0 0 8px; font-size: 12px; line-height: 1.6; }
+.raw-del-list {
+  margin: 0 0 10px;
+  padding: 8px 10px;
+  max-height: 132px;
+  overflow: auto;
+  list-style: none;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--panel-2);
+  font-family: var(--mono);
+  font-size: 11.5px;
+  color: var(--soft);
+}
+.raw-del-list li { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.raw-del-actions { display: flex; justify-content: flex-end; gap: 8px; }
+
+/* 批量执行中的「停止」：当前这份写完后停（想立刻停可刷新网页） */
+.import-progress .batch-stop { align-self: flex-start; margin-top: 2px; }

@@ -1,0 +1,196 @@
+/* styles-ask.css —— AI 会话（历史会话 / 新建会话）的增量样式（归属：AI 会话改造）。 */
+
+/* 历史会话弹层：基础布局在 styles.css，这里补标题行、当前会话标记与空态间距。 */
+.ai-sessions[hidden] {
+  display: none !important;
+}
+/* 头部（标题 + 副标题）实际高 72px：弹层压在 46px 会盖住副标题，改到头部下沿。 */
+.ai-sessions {
+  top: 76px;
+  max-height: min(56vh, 440px);
+}
+.ai-sessions-head {
+  position: sticky;
+  top: -8px;
+  z-index: 1;
+  margin: -8px -8px 6px;
+  padding: 8px 12px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+}
+.ai-sessions-head h4 {
+  letter-spacing: 0.02em;
+}
+.ai-session-title-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.ai-session-title {
+  min-width: 0;
+}
+.ai-session-badge {
+  flex: none;
+  padding: 0 5px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 10.5px;
+  line-height: 16px;
+  color: var(--text);
+  background: var(--panel-2);
+}
+.ai-session-meta {
+  font-variant-numeric: tabular-nums;
+}
+.ai-session-open:focus-visible,
+.ai-session-del:focus-visible,
+.ai-history:focus-visible,
+.ai-new:focus-visible {
+  outline: 2px solid var(--accent, #22d3ee);
+  outline-offset: 1px;
+}
+.ai-session-del {
+  display: grid;
+  place-items: center;
+  font-size: 14px;
+  line-height: 1;
+  border: 1px solid transparent;
+}
+.ai-session-row.is-current .ai-session-del {
+  border-color: var(--line);
+}
+.ai-sessions-note {
+  margin: 2px 6px 8px;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+/* 弹层在窄面板里别顶到标题栏：小屏时贴着面板内边距。 */
+@media (max-width: 620px) {
+  .ai-sessions {
+    right: 8px;
+    left: 8px;
+    width: auto;
+  }
+}
+
+/* ── 问答答案：解释段落 / 类比标记 / 目录统计 / 通用模式 / 操作按钮 ── */
+
+.basis-intent,
+.basis-inherited {
+  margin: 2px 0 6px;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+.basis-inherited-mark {
+  flex: none;
+  margin-left: 6px;
+  padding: 0 5px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 10.5px;
+  line-height: 15px;
+  color: var(--muted);
+}
+
+.explanation-list {
+  display: grid;
+  gap: 8px;
+  margin: 8px 0 0;
+}
+.explanation-item {
+  margin: 0;
+  line-height: 1.65;
+}
+.explanation-text {
+  display: block;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.analogy-badge {
+  display: inline-block;
+  margin-right: 6px;
+  padding: 0 6px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 10.5px;
+  line-height: 16px;
+  color: var(--muted);
+  background: var(--panel-2);
+}
+
+.catalog-summary {
+  margin: 10px 0 0;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel-2);
+}
+.catalog-title {
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+.catalog-description {
+  margin: 0 0 6px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+.catalog-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.catalog-stat {
+  padding: 0 7px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 11.5px;
+  line-height: 19px;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+
+.answer-mode-label {
+  margin-bottom: 6px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  border: 1px dashed var(--warn, #f59e0b);
+  background: rgba(245, 158, 11, 0.12);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+.answer-intent {
+  margin-bottom: 6px;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+.general-text {
+  margin: 0 0 8px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.answer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+.answer-actions .btn {
+  min-height: 28px;
+  padding: 0 10px;
+  font-size: 12px;
+}
+.answer-actions .btn:focus-visible {
+  outline: 2px solid var(--accent, #22d3ee);
+  outline-offset: 1px;
+}
+.ask-copy-shim {
+  position: fixed;
+  left: -9999px;
+  top: 0;
+}

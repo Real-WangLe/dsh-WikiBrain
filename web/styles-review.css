@@ -1,0 +1,276 @@
+/* styles-review.css —— 增量样式（本轮归属见 task 说明；在 styles.css / styles-panels.css 之后注入，可覆盖旧规则）。
+ *
+ * 本轮只做「复核这一下要有可见变化」：
+ *   1. 复核成功后的就地反馈（行内「已复核」按钮 / 绿色徽标 / 文档动作行）；
+ *   2. 批量条的「含矛盾」开关与跳过提示；
+ *   3. 深度检查按钮旁的成本小字与上次检查时间；
+ *   4. 复核人姓名只在第一次问：就地小对话框 + 就地错误提示（不再只靠底部 toast）；
+ *   5. 深度建议的「复制修复指令」+ 剪贴板不可用时的可全选弹层。
+ */
+
+/* ── 复核成功后的就地反馈：行、徽标、按钮 ── */
+.finding-item.is-reviewed {
+  border-left-color: rgba(46, 212, 122, .55);
+}
+.finding-check.is-green {
+  color: var(--ok);
+  border-color: rgba(46, 212, 122, .5);
+  background: rgba(46, 212, 122, .1);
+}
+/* 已复核按钮是「结果」不是「可点动作」：禁用了也要保持绿色可读（不被 .panel button:disabled 压成灰）。 */
+.btn.is-verified,
+.btn.is-verified:disabled {
+  opacity: 1;
+  color: var(--ok);
+  border-color: rgba(46, 212, 122, .45);
+  background: rgba(46, 212, 122, .1);
+  cursor: default;
+}
+
+/* ── 有页面矛盾的条目：默认不能勾选（开了「含矛盾」才可选） ── */
+.finding-item.is-locked {
+  background: rgba(16, 24, 35, .32);
+}
+.finding-item.is-locked .finding-select {
+  opacity: .45;
+  cursor: not-allowed;
+}
+
+/* ── 批量条：和资料页同一套格律（左切换按钮 + 右分段按钮组） ──
+ * 布局（一行放完、不换行）由 styles-import.css 的 `.panel-batch` / `.batch-seg` 全局提供，
+ * 这里只补待确认页的差异：
+ *   1. 「全选 / 取消全选」是同一个切换按钮，文案会变长，别让它折行把整条顶高；
+ *   2. 右边只有两段（复核 / 忽略），等分吃满剩余宽度。
+ */
+.review-batch [data-act="batch-all"] {
+  flex: none;
+  min-width: 0;
+  white-space: nowrap;
+}
+.review-batch .batch-seg {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* ── 批量条第二行：复核人 + 「含矛盾」开关 ── */
+.review-batch-reviewer-row {
+  gap: 8px;
+}
+.review-batch-include {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex: none;
+  font-size: 11.5px;
+  color: var(--muted);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.review-batch-include input {
+  width: 14px;
+  height: 14px;
+  margin: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+.review-batch-include input:disabled {
+  cursor: default;
+}
+.review-batch-include.is-on {
+  color: var(--warn);
+}
+
+/* 批量条下面那行说明：可批量 / 有矛盾两段计数 + 「跳过」提示。 */
+.review-batch-hint {
+  margin: -2px 0 0;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.review-batch-hint.is-warn {
+  color: var(--warn);
+}
+
+/* ── 深度检查：成本小字 / 上次时间（标题行下面一行，不跟按钮抢宽度） ── */
+.deep-cost {
+  margin: -2px 0 0;
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--faint);
+}
+.deep-at {
+  margin: 0;
+  font-size: 11px;
+  color: var(--faint);
+}
+
+/* ── 文档内容（#doc-viewer）：已复核态的动作行，第一列是「已复核 · 张三 · 时间」 ── */
+#doc-viewer .preview-verified {
+  font-size: 11.5px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ═══════════ 复核人姓名：只问一次（就地小对话框） ═══════════ */
+
+/* 盖住整页但很淡：注意力落在小卡片上，背景还认得出是哪一页。 */
+.reviewer-dialog {
+  position: fixed;
+  inset: 0;
+  z-index: 55;
+}
+.reviewer-dialog-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(6, 10, 16, .34);
+}
+.reviewer-dialog-card {
+  position: fixed;
+  left: 24px;
+  top: 96px;
+  width: 296px;
+  max-width: calc(100vw - 24px);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 13px 14px 12px;
+  border: 1px solid rgba(72, 201, 232, .42);
+  border-radius: 11px;
+  background: rgba(11, 17, 25, .99);
+  box-shadow: 0 18px 54px rgba(0, 0, 0, .55);
+}
+.reviewer-dialog-title {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+}
+.reviewer-dialog-hint {
+  margin: 0 !important;
+  font-size: 11.5px;
+  line-height: 1.55;
+}
+.reviewer-dialog-input {
+  height: 30px;
+  font-size: 12.5px;
+}
+/* 必填没填：红框 + 下面一行红字，就地可见（不再只弹一条底部 toast）。 */
+.reviewer-dialog-input.is-invalid {
+  border-color: var(--bad);
+  box-shadow: 0 0 0 1px rgba(240, 80, 95, .38);
+}
+.reviewer-dialog-error {
+  margin: 0 !important;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: #FFB7BE;
+}
+.reviewer-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 7px;
+  margin-top: 2px;
+}
+
+/* ═══════════ 就地错误提示（复核失败：按钮旁红字） ═══════════ */
+.finding-error {
+  margin: 5px 0 0 !important;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: #FFB7BE;
+}
+.finding-item.has-error {
+  border-color: rgba(240, 80, 95, .5);
+}
+#doc-viewer .preview-error {
+  margin: 7px 0 0 !important;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: #FFB7BE;
+}
+
+/* 时间行：后台静默重查失败时变黄，让「列表为什么还是旧的」有地方说。 */
+.lint-meta.is-warn {
+  color: var(--warn);
+}
+
+/* ═══════════ 深度建议：复制修复指令 ═══════════ */
+.deep-item-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+  margin-top: 6px;
+}
+.deep-copy {
+  height: 24px;
+  padding: 0 8px;
+  font-size: 11.5px;
+}
+.deep-copy.is-copied {
+  color: var(--ok);
+  border-color: rgba(46, 212, 122, .45);
+  background: rgba(46, 212, 122, .1);
+}
+
+/* 剪贴板不可用时的兜底弹层：指令全文可全选（默认已选中）。 */
+.fix-copy-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 56;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(6, 10, 16, .5);
+}
+.fix-copy-card {
+  width: min(560px, 100%);
+  max-height: min(76vh, 640px);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 16px 13px;
+  border: 1px solid rgba(72, 201, 232, .4);
+  border-radius: 12px;
+  background: rgba(11, 17, 25, .99);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, .55);
+}
+.fix-copy-title {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+}
+.fix-copy-hint {
+  margin: 0 !important;
+  font-size: 11.5px;
+  line-height: 1.55;
+}
+.fix-copy-text {
+  flex: 1 1 auto;
+  min-height: 180px;
+  max-height: 46vh;
+  padding: 9px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--soft);
+  font: 12px/1.65 var(--mono);
+  resize: vertical;
+}
+.fix-copy-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+/* execCommand 降级用的临时 textarea：不可见但能被选中。 */
+.clipboard-shim {
+  position: fixed;
+  left: -9999px;
+  top: 0;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}

@@ -1,0 +1,378 @@
+---
+okf_version: "0.3"
+title: LLM通用知识库
+description: LLM通用知识库（wiki-brain 知识库）
+---
+
+# LLM通用知识库
+
+LLM通用知识库（wiki-brain 知识库）
+
+## Source
+
+- [2026 年前沿方向速览：推理模型、Agent 与效率（资料摘要）](source/frontier-research-agenda-2026.md) — 一份按推理时计算、Agent 化与效率三条线概览大模型前沿方向的资料，并讨论可靠性、评测、安全与跟踪方法。
+- [安全对齐：红队、拒答边界与过度拒答（资料摘要）](source/posttrain-safety-alignment.md) — 一份讲安全对齐三部分工作（红队、边界数据、评测量化）以及过度拒答、越狱与提示注入多层防御和实践建议的资料摘要。
+- [安全评测：危害分类、红队与拒答率（资料摘要）](source/eval-safety.md) — 一份讲安全评测的资料：危害领域分层与三档强度、自动化红队与人工红队结合、攻击成功率/拒答率/误拒率三件套、评测伦理与结果使用边界。
+- [稠密模型 vs 稀疏专家模型：容量、成本与取舍（资料摘要）](source/dense-vs-sparse-moe.md) — 一份讲稠密与稀疏（MoE）模型成本曲线差异的资料：总参数/激活参数/每 token 计算量三个量、同等算力下的容量差异、显存与通信代价、部署侧判断与三个常见误区。
+- [端侧与边缘推理：硬约束、压缩配方与能力边界（资料摘要）](source/frontier-on-device.md) — 一份讲端侧推理的资料：内存/带宽/功耗散热/无网络四类硬约束、小模型加量化加蒸馏的三层压缩与推进顺序、异构硬件与算子覆盖问题，以及隐私优势、能力边界与混合上云模式和实践建议。
+- [多模态模型：视觉、音频与统一 token 化（资料摘要）](source/frontier-multimodal.md) — 一份讲多模态模型如何把图像、视频与音频转成语言模型兼容 token 序列的资料，覆盖三段式架构、token 成本、评测任务、失败模式与实践建议。
+- [多智能体协作：拓扑、通信与失败模式（资料摘要）](source/agent-multi-agent.md) — 一份讲多智能体协作的资料：五种常见拓扑与选择依据、四种通信方式与「子代理不共享上下文」原则、六类失败模式，以及何时单智能体更好与实践建议。
+- [分布式训练：数据/张量/流水并行与 ZeRO、FSDP（资料摘要）](source/distributed-training-parallelism.md) — 一份讲大模型分布式训练并行切分、ZeRO/FSDP 显存分片、3D 并行通信瓶颈、通信计算重叠与常见故障的资料。
+- [分词器：BPE、词表设计与多语言（资料摘要）](source/tokenizer-bpe-multilingual.md) — 一份讲分词器的资料：字节级 BPE 流程、词表大小权衡、特殊 token 与 padding、分词器不匹配、token 计费与长度估算及实践建议。
+- [归一化与激活：LayerNorm、RMSNorm 与 SwiGLU（资料摘要）](source/arch-normalization-activation.md) — 一份讲 LayerNorm 的 Pre-LN/Post-LN 位置、RMSNorm 的均方根缩放与门控激活 SwiGLU/GeGLU 的取舍，以及它们与参数量、吞吐和实践建议的资料。
+- [规划与任务分解：ReAct、Plan-and-Execute 等（资料摘要）](source/agent-planning.md) — 一份讲 Agent 规划的资料来源：ReAct 与 Plan-and-Execute 的取舍、分解粒度与可验证产物、失败恢复手段及不适用复杂规划的场景。
+- [过程奖励与结果奖励（PRM/ORM）（资料摘要）](source/process-vs-outcome-reward.md) — 一份讲结果奖励与过程奖励的定义差别、步级标注成本与自动标注偏差、在搜索重排与强化学习中的用法及局限的资料。
+- [函数调用与工具使用（资料摘要）](source/agent-function-calling.md) — 一份讲函数调用/工具使用的资料：工具 schema 设计、并行与流式调用、结构化错误返回、结果注入的信任边界与分层评测。
+- [合成数据与数据重复：收益、风险与检测（资料摘要）](source/synthetic-data-repetition.md) — 一份讲合成数据主要来源、补稀缺领域与格式对齐等收益、模型自噬与错误放大等同质化风险，以及数据重复训练收益递减与重复检测两层含义的资料。
+- [护栏与内容审核：输入输出两侧（资料摘要）](source/guardrails-content-moderation.md) — 一份讲护栏定位与做法的资料：输入侧防提示注入、越权请求与 PII，输出侧防有害内容、泄漏、格式不符与引用幻觉，并用规则、轻量分类器与大模型审核逐层过滤，分别量化误杀率与漏放率。
+- [混合检索与重排：BM25、向量与 cross-encoder（资料摘要）](source/rag-hybrid-rerank.md) — 一份讲混合检索的资料：稀疏与稠密检索的互补失败模式、查询改写与多查询、RRF/加权/级联三种融合策略、cross-encoder 重排的成本收益与阈值判断，以及多路召回后的去重、多样性与长度控制。
+- [混合精度与低精度训练：BF16、FP8 与稳定性（资料摘要）](source/mixed-precision-low-precision-training.md) — 一份讲混合精度与低精度训练的资料：FP16/BF16/FP8 数值特性、主权重与 loss scaling、FP8 缩放粒度与硬件要求、迁移差别及精度下降排查。
+- [混合专家（MoE）：稀疏激活、路由与负载均衡（资料摘要）](source/moe-sparse-activation.md) — 一份讲 MoE 如何用多个专家 FFN 与 top-k 路由实现稀疏激活，并覆盖容量因子、负载均衡、专家并行与选型建议的资料。
+- [监督微调（SFT）：数据、损失与灾难性遗忘（资料摘要）](source/posttrain-sft.md) — 一份讲 SFT 真正在教什么、数据质量与多样性、损失掩码与 packing、多轮样本处理、灾难性遗忘及实践建议的资料。
+- [奖励模型：偏好数据、校准与奖励攻击（资料摘要）](source/posttrain-reward-model.md) — 一份讲奖励模型如何用成对偏好数据与 Bradley-Terry 排序损失训练，并覆盖校准、长度偏置、多目标与奖励攻击缓解的资料。
+- [结构化输出与 schema 约束：三种强度与失败处理（资料摘要）](source/structured-output-schema.md) — 一份讲结构化输出如何把字段、类型与可解析性前移到生成阶段的资料：JSON mode、函数调用与约束解码三种强度，schema 设计规则、三层失败处理与版本化测试实践。
+- [结构化输出与约束解码（资料摘要）](source/structured-output-constrained-decoding.md) — 一份讲约束解码如何用语法状态与 token 掩码保证 JSON/SQL/函数参数可解析的资料，覆盖文法编译、tokenizer 边界、工具调用三层校验、代价与常见误区。
+- [竞技场与 Elo/Bradley-Terry 排名（资料摘要）](source/eval-arena-elo.md) — 一份讲竞技场式人类偏好评测如何把成对投票聚合成 Elo/BT 分数榜，并讨论匿名投票偏差、置信区间、风格控制与榜单读法的资料。
+- [拒绝采样与 Best-of-N：推理时对齐（资料摘要）](source/posttrain-rejection-sampling.md) — 一份讲拒绝采样与 Best-of-N 的资料：同一批「多采样再筛选」思路在微调数据构造与推理时选优两种用法、验证器类型与判别力上限、采样数与成本的递减收益、与强化学习和 RLVR 的适用边界及实践建议。
+- [开放权重 vs 闭源 API：能力、成本与合规（资料摘要）](source/frontier-open-vs-closed.md) — 一份比较开放权重自托管与闭源 API 的资料：成本结构、数据边界、定制能力、锁定风险、选型清单与常见误区。
+- [可扩展监督与对齐前沿（资料摘要）](source/frontier-scalable-oversight.md) — 一份讲监督信号上限、可验证性/规模/专业度三个断点，以及 AI 辅助评审、辩论、任务分解、弱到强泛化、审议式对齐、可解释性审计与风险分级部署门槛的资料。
+- [可验证奖励强化学习：RLVR 与 GRPO（资料摘要）](source/posttrain-rlvr-grpo.md) — 一份讲可验证奖励强化学习（RLVR）与 GRPO 的资料：程序化奖励的四类来源、用组内相对优势替代价值模型、适用边界与稀疏奖励、奖励投机与难度塌缩等风险，以及验证器与监控方面的实践建议。
+- [扩散模型与自回归：图像/视频生成路线（资料摘要）](source/frontier-diffusion-vs-ar.md) — 一份比较扩散与自回归两条生成路线在生成顺序、并行度、误差累积与工程取舍上的资料，并覆盖流匹配、统一多模态尝试与评测维度。
+- [模型许可与开源定义（资料摘要）](source/frontier-licensing.md) — 一份讲「开源模型」三种含义、开放权重与开源的区别、常见许可限制条款、训练数据与输出权利，以及企业合规检查清单的资料。
+- [评测框架设计：可复现、可扩展与成本（资料摘要）](source/eval-harness-design.md) — 一份讲评测框架如何用配置即代码、三层缓存与并发控制、逐样本结果存储以及 CI 冒烟与离线大评测分层来保证可复现、可扩展与成本可控的资料。
+- [评测污染：来源、检测与缓解（资料摘要）](source/eval-contamination.md) — 一份讲评测污染三条来源、n-gram/向量/扰动三类检测、私有留出集与动态生成等缓解手段，以及排名解读与内部防污染清单的资料。
+- [前缀缓存与语义缓存（资料摘要）](source/prefix-cache-semantic-cache.md) — 一份讲 LLM 服务中前缀缓存与语义缓存的资料：块级哈希命中条件、多轮对话复用、语义缓存的相似性/一致性/权限风险、多租户边界与评测指标。
+- [切分与向量化：chunk 策略与 embedding 选型（资料摘要）](source/rag-chunking-embedding.md) — 一份讲 RAG 切分与向量化的资料：三种切分思路、解析对切分质量的影响、chunk 大小重叠与父子块、embedding 四维选型、归一化与相似度一致性，以及落地检查建议。
+- [容量规划：吞吐、延迟与 SLA（资料摘要）](source/inference-capacity-planning.md) — 一份讲 LLM 服务容量规划的资料：先定 SLO 再找满足 SLO 的最大吞吐，覆盖 TTFT/TPOT/ITL 指标口径、四类瓶颈定位、开环压测、过载保护与常见误区。
+- [如何维护一份不过时的 AI 知识库（资料摘要）](source/knowledge-base-curation.md) — 一份讲 AI 知识库如何通过来源分层、时效标记、交叉引用、评审流程与可持续维护避免过时的资料。
+- [如何为业务选模型：评测之外的维度（资料摘要）](source/eval-model-selection.md) — 一份讲业务选型不能只看公开榜单，而要把需求拆成可测任务、按任务级成本与尾延迟评估、做小流量 A/B 并持续复盘供应商风险与版本漂移的资料。
+- [软件工程 Agent：仓库理解、补丁验证与 SWE-bench（资料摘要）](source/agent-swe.md) — 一份讲软件工程 Agent 的资料：大仓库的检索定位式理解与探查笔记、复现—定位—最小修改—验证—回归的补丁流程、SWE-bench 类评测的环境/判定/难度/成本与污染争议，以及分支隔离、权限与人工评审等工程实践。
+- [上下文工程：预算、顺序与压缩（资料摘要）](source/rag-context-engineering.md) — 一份讲 RAG 最后一公里如何组织上下文的资料：窗口预算分配与硬上限、位置效应与证据重排、抽取式/摘要式/结构化三类压缩、证据冲突的组装期处理、引用锚点与可追溯，以及把上下文组装写成可测试纯函数的实践建议。
+- [世界模型与具身智能（资料摘要）](source/frontier-world-models.md) — 一份讲世界模型的定义与形态、具身智能感知—决策—控制闭环、VLA 模型、sim-to-real 现实差距以及世界模型评估维度的资料。
+- [缩放定律：Kaplan、Chinchilla 与计算最优（资料摘要）](source/pretrain-scaling-laws.md) — 一份讲缩放定律幂律形式、Kaplan 与 Chinchilla 的预算分配分歧、过度训练与外推风险的资料摘要。
+- [投机解码：草稿模型、Medusa 与 EAGLE（资料摘要）](source/speculative-decoding.md) — 一份讲投机解码基本流程、拒绝采样无偏性、草稿来源（独立小模型/Medusa/EAGLE/检索式）、收益条件与工程注意事项的资料。
+- [推理成本与延迟优化：批大小、并行与硬件（资料摘要）](source/inference-cost-latency-optimization.md) — 一份讲推理成本由「硬件 × 并行策略 × 批大小 × 请求形态」共同决定的资料：批大小的带宽受限区与计算受限区、经济批大小、prefill/decode 混批干扰、并行策略取舍、硬件四维度、每百万 token 成本粗算与优化顺序。
+- [推理量化：GPTQ、AWQ、FP8 与 INT4（资料摘要）](source/inference-quantization.md) — 一份讲推理量化三条路线（GPTQ、AWQ、FP8/GGUF）与 W4A16/W8A8 记法、精度评估和实践建议的资料摘要。
+- [推理引擎：vLLM、SGLang、TensorRT-LLM 的取舍（资料摘要）](source/inference-serving-engines.md) — 一份讲推理引擎定位与取舍的资料：三个引擎的强项与代价、连续批处理/分页 KV/前缀缓存三项公共底座、CUDA Graph 与算子融合、选型清单与三个常见误区。
+- [位置编码：从正弦编码到 RoPE / YaRN（资料摘要）](source/position-encoding.md) — 一份讲位置编码的资料：绝对编码与相对偏置的局限、RoPE 的旋转矩阵直觉与频率设计、PI/NTK-aware/YaRN 三类长上下文扩展手段、与 KV cache 的关系及四个常见坑。
+- [训练稳定性：loss spike、梯度裁剪与重启（资料摘要）](source/training-stability-loss-spike.md) — 一份讲 loss spike 四类诱因、梯度裁剪/z-loss/QK-norm 等稳定化手段、回滚与数据跳过流程及监控指标的资料。
+- [一次预训练 loss spike 的排查与恢复复盘（资料摘要）](source/pretrain-loss-spike-case.md) — 一份中等规模预训练故障记录：loss 抬升不回落、梯度与激活异常，经回滚、跳数据与调参恢复，并给出监控与数据门禁清单。
+- [优化器：AdamW、学习率调度与权重衰减（资料摘要）](source/pretrain-optimizer.md) — 一份讲 LLM 预训练优化器的资料：AdamW 与解耦权重衰减、warmup/衰减调度、关键超参、参数分组与 Muon 类新优化器。
+- [预训练过程中的检查点与早期评测（资料摘要）](source/pretrain-checkpoint-eval.md) — 一份讲预训练检查点策略、中途评测局限、小规模代理指标与评测成本控制的资料。
+- [预训练数据流水线：采集、清洗、去重、配比（资料摘要）](source/pretrain-data-pipeline.md) — 一份讲预训练数据从原始文本到可训练 token 序列的流水线综述，覆盖采集许可、正文抽取与质量过滤、去重与去污染、配比与退火及常见误区。
+- [长上下文：FlashAttention、分块与位置外推（资料摘要）](source/flash-attention-long-context.md) — 一份讲长上下文三层问题（算得动、装得下、用得上）的资料：IO 瓶颈与 FlashAttention 分块重计算、推理显存构成与分块 prefill、位置外推与有效长度、迷失在中间及实践建议。
+- [长上下文评测：NIAH、RULER 与真实任务（资料摘要）](source/eval-long-context.md) — 一份讲长上下文能力如何评测的资料：NIAH 单点检索的覆盖与盲区、RULER 与 LongBench 的任务族与长度×任务曲面、lost in the middle 位置效应、业务侧自建评测做法与常见误区。
+- [长上下文预训练：数据配比与并行策略（资料摘要）](source/long-context-pretraining.md) — 一份讲把上下文从 4K 扩到 128K 甚至更长时所需的长文档数据构造、序列并行方案、长度课程与有效长度评测的资料。
+- [蒸馏：logit 蒸馏、序列蒸馏与能力迁移（资料摘要）](source/posttrain-distillation.md) — 一份讲教师到学生蒸馏的资料：logit 蒸馏与序列蒸馏的信号差异、在线蒸馏缓解曝光偏差、能力迁移边界、教师输出许可与落地实践建议。
+- [指令数据合成：自我生成、过滤与去污染（资料摘要）](source/instruction-data-synthesis.md) — 一份讲如何用模型批量生产指令—回答数据，覆盖种子指令扩展、答案生成与校验、去污染、多样性控制及实践建议的资料。
+- [主流评测基准：分类、饱和与业务映射（资料摘要）](source/eval-benchmarks.md) — 一份按「测什么」把主流评测基准分成知识类、推理与竞赛数学、代码与工程三类的资料，并讨论基准饱和、刷榜识别、与真实业务的错位及使用建议。
+- [注意力变体与 KV 成本（资料摘要）](source/attention-variants.md) — 一份讲 MHA / MQA / GQA / MLA 四种注意力变体如何在表达质量与每 token 访存量之间取舍的资料，含 KV 开销估算、选型对照表与四个常见误区。
+- [状态空间模型与混合架构：Mamba 及后续（资料摘要）](source/ssm-hybrid-architectures.md) — 一份讲 SSM 与注意力在计算复杂度、推理显存与记忆方式上的根本取舍，以及 Mamba 选择性状态、混合架构动机、现状局限与实践建议的资料。
+- [Agent 记忆：工作记忆、长期存储与写入策略（资料摘要）](source/agent-memory.md) — 一份讲 Agent 记忆设计的资料：工作记忆的四类压缩手段、长期记忆的四种形态（向量库/结构化记录/文件系统/图）、写入三问与暂存区、隐私作用域与删除，以及从结构化状态加全量日志起步的实践建议。
+- [Agent 间协议 A2A：Agent 卡、任务与治理（资料摘要）](source/agent-a2a.md) — 一份讲 A2A 如何用 Agent 卡描述能力、用任务状态机与流式事件委派工作，并与 MCP 分工、处理跨域身份授权审计的资料。
+- [Agent 评测：任务环境、轨迹与成功率（资料摘要）](source/eval-agentic.md) — 一份讲 Agent 评测如何构造可复现环境、除成功率外还应记录哪些指标、轨迹评估与否决项，以及 SWE-bench/τ-bench 类基准局限与自建评测做法的资料。
+- [Agent Harness：循环、工具、上下文与权限（资料摘要）](source/agent-harness.md) — 一份讲 Agent Harness 的资料：循环五步、模型调用/工具执行/上下文管理/控制四层部件、上下文压缩与外置、最小权限与分级审批、轨迹与失败分类。
+- [Agent Skills：技能的结构、渐进披露与质量要求（资料摘要）](source/agent-skills.md) — 一份讲 Agent 技能（skill）如何把可复用流程与判断标准打包成模块的资料：技能七要素与 SKILL.md 入口、渐进披露与上下文预算三条纪律、与系统提示/工具/子代理的分工，以及可测试、可组合、可审计、可度量四项质量要求与实践建议。
+- [AI 监管：EU AI Act 与合规要点（资料摘要）](source/frontier-regulation.md) — 一份讲 EU AI Act 按用途分四档风险、GPAI 与高风险系统义务分工、透明度与事件报告，以及企业角色判定、数据治理、供应商尽调和框架映射的资料。
+- [Computer Use 与 GUI 代理（资料摘要）](source/agent-computer-use.md) — 一份讲 Computer Use 的资料：截图-理解-动作循环、坐标与元素定位两种落地方式、最小动作空间、三类可靠性失败源、安全边界与实践建议。
+- [DPO 及其变体：IPO、KTO、ORPO、SimPO（资料摘要）](source/dpo-family.md) — 一份讲直接偏好优化 DPO 如何用策略模型与参考模型替代奖励模型和强化学习，并覆盖 IPO、KTO、ORPO、SimPO 等变体、偏好数据噪声与 DPO 局限的资料。
+- [FlashAttention：IO 感知的精确注意力（资料摘要）](source/flashattention-io-aware.md) — 一份讲 FlashAttention 的资料：注意力瓶颈在显存读写而非浮点运算、分块与 online softmax 让 n×n 分数矩阵不落显存、反向用重算替代存储，以及三个版本的演进方向、与变长序列/GQA/分页缓存的配合、收益边界与 xFormers 等同类取舍。
+- [GPU 利用率从九成掉到三成：一次跨机训练的排查复盘（资料摘要）](source/gpu-utilization-drop-cross-machine.md) — 一份跨机预训练故障复盘：网卡降速、张量并行跨机与数据预处理 CPU 饱和叠加，使 GPU 利用率从九成掉到三成，按先本机后集群的顺序定位并处置。
+- [GraphRAG：知识图谱增强检索（资料摘要）](source/rag-graphrag.md) — 一份讲 GraphRAG 的资料：用大模型抽取实体与关系建图、实体消歧与出处保留、社区检测与层次化摘要、图检索与向量检索的组合与路由，以及索引/更新/查询三类成本与落地节奏。
+- [KV Cache 压缩：量化粒度、驱逐与跨请求共享（资料摘要）](source/infer-kv-compression.md) — 一份讲 KV cache 压缩的资料：量化粒度与 K/V 非对称、误差逐步累积、H2O 与滑动窗口及 attention sink、低秩投影与 MLA、前缀缓存与分页共享、位置敏感性的评测方法与按风险递进的落地顺序。
+- [KV Cache：显存占用、压缩与复用（资料摘要）](source/kv-cache-memory-compression-reuse.md) — 一份讲 KV cache 每 token 缓存公式、结构变体对缓存的影响、量化/驱逐/低秩压缩、分页管理与前缀缓存的资料。
+- [LLM 应用可观测性：追踪、指标、成本归因与隐私（资料摘要）](source/llm-app-observability.md) — 一份讲 LLM 应用如何用 trace/span 追踪跨检索与多模型调用的请求、按分位数与错误类型看指标、按功能/租户/模型做成本归因，并处理脱敏与保留期的资料。
+- [LLM-as-a-Judge：提示、偏见与校准（资料摘要）](source/llm-as-a-judge.md) — 一份讲 LLM 评委三种形态、三类系统性偏见、rubric 与校准集、与人工评分边界及落地清单的资料。
+- [MCP（Model Context Protocol）：架构、传输、安全与工程落地（资料摘要）](source/agent-mcp.md) — 一份讲 MCP 协议定位（JSON-RPC 2.0、与 LSP 同源、N×M 压成 N+M）、Host/Client/Server 三角色与能力协商、资源/工具/提示三类原语、stdio 与 Streamable HTTP 两种传输、一次典型调用的五步流程，以及 server 粒度、鉴权、超时重试、结果裁剪、协议开销与采用取舍的资料。
+- [MoE 推理：专家并行、all-to-all 与尾延迟（资料摘要）](source/moe-inference-serving.md) — 一份讲 MoE 推理系统侧代价的资料：专家并行与每层两次 all-to-all、批内路由不均导致的尾延迟、专家卸载与分层放置、容量因子与丢弃策略，以及选型压测和常见误区。
+- [PagedAttention 与连续批处理（资料摘要）](source/paged-attention-continuous-batching.md) — 一份讲 LLM 推理服务两大机制的资料：用分页块表按需分配 KV cache 消除碎片与共享前缀，用迭代级调度让每步重新组批，并覆盖抢占、公平性、TTFT/TPOT 影响与三个常见误区。
+- [pass@k、方差与置信区间（资料摘要）](source/eval-passk-variance.md) — 一份讲 pass@k 的无偏估计与成本、k 的选择、单次评测方差来源、Wilson 区间与配对比较，以及评测报告实践的资料。
+- [RAG 常见失败模式与排查（资料摘要）](source/rag-failure-modes.md) — 一份把 RAG 故障分成召回、排序、上下文冲突与生成幻觉四类，并给出检索→提示→模型排查顺序、监控指标与实践建议的资料。
+- [RAG 基础：索引、检索、生成三阶段（资料摘要）](source/rag-basics.md) — 一份讲 RAG 两段式流程、适用边界、三个常见误区以及与长上下文/微调取舍的资料摘要。
+- [RAG 评测：检索指标与端到端指标（资料摘要）](source/rag-eval.md) — 一份讲 RAG 评测必须分检索层与生成层两层的资料：recall@k/MRR/nDCG、忠实度/答案相关性/引用正确率、评测集分层与离线在线验证。
+- [RLHF 与 PPO：奖励模型、KL 约束与实现要点（资料摘要）](source/posttrain-rlhf-ppo.md) — 一份讲 RLHF 三阶段分工（SFT、奖励模型、PPO）、PPO 的裁剪目标与 GAE、KL 惩罚与奖励攻击、四模型驻留的工程复杂度以及 PPO 与 DPO 路线取舍的资料。
+- [token 预算与训练成本估算（资料摘要）](source/token-budget-training-cost.md) — 一份讲预训练 token 预算与训练成本估算的资料：6ND 算力近似、每参数约 16 字节显存、MFU 与工期估算、失败重启预留、口径换算与预算分配。
+- [Transformer 架构：从自注意力到现代 LLM（资料摘要）](source/transformer-arch-2017-to-llm.md) — 一份从 2017 年原始 Transformer 讲到当代 LLM 解码器配方的架构综述，含自注意力、因果掩码、归一化位置、四处现代改动与常见误区。
+- [vLLM：开源推理引擎与 PagedAttention 的出处（资料摘要）](source/vllm-engine.md) — 一份讲 vLLM 的由来、分页 KV 与连续批处理两项核心机制、前缀缓存与抢占、启动参数边界，以及与 TensorRT-LLM、SGLang、TGI 取舍的资料。
+
+## Entity
+
+- [vLLM 推理引擎](entity/vllm.md) — 面向大模型推理与服务的开源引擎，以分页 KV 管理为底座，配合连续批处理与前缀缓存提升服务吞吐，并提供 OpenAI 兼容接口、张量并行、量化与多模态输入支持。
+
+## Concept
+
+- [3D 并行组合与通信瓶颈](concept/3d-parallelism-and-communication.md) — 机内 TP、跨机 PP、最外层 DP 的常见组合，以及集合通信规模效应和并行度与模型形状不匹配两类瓶颈；补充网卡降速时 TP 跨机会放大延迟敏感小消息的案例证据。
+- [安全对齐：目标、数据来源与有用性权衡](concept/safety-alignment.md) — 安全对齐的目标、三类工作与安全数据来源，以及有用性与安全性之间的权衡；补充安全评测要同时回答该拒绝时顺从与该帮助时拒绝两个方向相反的问题，并指向攻击成功率、拒答率与误拒率的成对度量。
+- [安全评测：攻击成功率、拒答率与误拒率](concept/safety-evaluation-refusal-rates.md) — 安全评测需同时报告攻击成功率、拒答率与误拒率并给出危害类别分解，用类别×强度×表述方式分层抽样与无害对照集区分「更安全」与「更爱拒答」；补充危害分类体系、自动化与人工红队结合，以及评测伦理与版本漂移重跑。
+- [编码器/解码器结构与因果掩码](concept/causal-decoder.md) — 编码器做双向注意力，解码器在 softmax 前把上三角分数置为负无穷实现因果注意力；当代 LLM 多为纯解码器，训练时一次前向即可监督所有位置。
+- [补丁生成与验证：复现、最小修改与自审](concept/swe-patch-verification.md) — 代码补丁的流程是复现、定位、最小修改、验证、回归，提交前自审 diff；核心提醒是测试通过不等于修对了，需检查测试文件本身是否被改动或断言被放宽。
+- [残差流与归一化位置（Pre-LN / Post-LN）](concept/residual-stream-normalization.md) — 子层包在残差连接里形成共享的残差流；Post-LN 把归一化放在残差相加之后，深层易出梯度问题并依赖学习率预热与谨慎初始化；Pre-LN 放在子层之前，残差路径无归一化、训练更稳定，但输出端数值随层数累积放大，常在最后一层后再补一次归一化。本页同时记下 LayerNorm 的标准化构成与残差分支缩放的折中做法。
+- [仓库理解：检索、符号定位与探查笔记](concept/swe-repository-comprehension.md) — 大仓库远超上下文窗口，理解靠检索、符号定位、结构地图、测试驱动与按需展开五种手段，并用一份跨上下文压缩保留的探查笔记记录已确认事实、可疑位置与待验证假设。
+- [稠密与稀疏模型的成本曲线与取舍](concept/dense-vs-sparse-tradeoffs.md) — 稠密把成本压在每 token 计算上，稀疏把成本转移到显存容量与通信上；含总参数/激活参数/每 token 计算量三个量、同等算力下的容量差异与部署侧判断；补充 MoE 省的是每 token 计算与权重读取而非显存，静态权重更大且需通信缓冲，低并发下未必更快。
+- [词表大小的权衡](concept/vocabulary-size-tradeoffs.md) — 词表大压缩序列但嵌入与输出层变大、尾部 token 稀疏；词表小省参数但序列变长，多语言与中文场景需特别评估。
+- [大海捞针（NIAH）：测什么与不测什么](concept/niah-needle-in-a-haystack.md) — 在长文某位置插入一句特定事实再要求模型原样找出，测的是单点精确检索与位置鲁棒性；不测多针冲突推理、跨段聚合、抗干扰、长文档结构理解与长输出连贯性，只能当下限检查。
+- [端侧推理的硬约束：内存、带宽、功耗散热与无网络](concept/on-device-inference-constraints.md) — 端侧推理的四类硬约束：权重加键值缓存加运行时开销的内存叠加、解码阶段受内存带宽而非峰值算力限制、持续推理降频导致标称算力不可长期维持，以及无网络环境下必须自带全部能力因而对幻觉容忍度更低。
+- [端侧压缩配方：小模型、量化与蒸馏的组合](concept/on-device-model-compression-recipe.md) — 端侧落地的三层压缩：按峰值内存减键值缓存余量倒推选小模型、训练后量化到 4 比特权重配较高精度激活（压到 2 至 3 比特损失明显）、用大模型数据或分布蒸馏把能力压进小容量；三者不简单叠加，建议先蒸馏定型再量化压缩最后在目标设备端到端评测。
+- [端侧异构硬件与算子覆盖](concept/on-device-heterogeneous-hardware.md) — 端侧算力来自 CPU、GPU、NPU、DSP 等，通用性、并行度、能效与算子支持各不相同；工程现实是算子覆盖不足会退回 CPU 导致性能骤降，常见做法是图级优化加算子融合加按设备能力分派子图，选型看自有模型与输入长度下的实测吞吐与首字延迟而非跑分峰值。
+- [端侧隐私优势与能力边界：端云混合模式](concept/edge-cloud-hybrid-inference.md) — 端侧最硬的卖点是输入不出设备，但本地日志、模型文件与缓存仍可能泄漏，端侧不自动等于安全；能力边界包括上下文受内存限制需配合分块与检索、知识截止与更新困难、复杂推理与工具编排弱于大模型，常见架构是端侧小模型负责意图理解与常规问答、复杂请求上云。
+- [多路召回后的去重、多样性与长度控制](concept/retrieval-deduplication-and-diversity.md) — 多路召回必须按文档 ID 加内容指纹去重并做多样性约束，否则同一段内容会占满上下文；同模板多版本造成的隐性重复要在入库时用版本元数据解决，去重后还需按长度截断或按段落回填控制总预算。
+- [多模态 token 预算：图像分辨率、视频帧与音频编码](concept/multimodal-token-budget.md) — 视觉 token 数量是成本直接来源：图像按 patch 数计 token，提高分辨率或减小 patch 尺寸会线性甚至平方增加长度；视频为帧数乘每帧 token 数，长视频容易产生上万 token；音频有梅尔频谱切 token 与离散编码器压成码本序列两条路线。
+- [多模态架构与融合时机：视觉编码器、投影层与 LLM](concept/multimodal-architecture-and-fusion.md) — 多模态模型常见三段式架构：视觉编码器切图块输出特征、投影层映射到语言模型嵌入空间、语言模型把视觉 token 与文本 token 拼成统一序列自回归建模；并按融合时机分早融合与晚融合。
+- [多模态评测任务与常见失败模式](concept/multimodal-evaluation-and-failure-modes.md) — 区分多模态模型要看 OCR 与文档理解、图表与数值推理、空间关系推理、长视频时序理解与音频任务等硬任务；评测需区分答对与猜对，OCR 类用精确匹配或字符错误率而非另一个模型打分，并注意细粒度计数、文字渲染、时序混淆、图表幻觉与分辨率陷阱等失败模式。
+- [多智能体失败模式：串话、重复劳动、错误传播与一致性幻觉](concept/multi-agent-failure-modes.md) — 多智能体协作的六类典型失败：串话与角色越界、重复劳动、错误传播、成本爆炸、收敛失败，以及最危险的一致性幻觉——多个实例给出相同错误答案被当成交叉验证通过。
+- [多智能体拓扑：主管-工人、流水线、辩论、群聊与层级](concept/multi-agent-topologies.md) — 多智能体系统的五种常见组织方式及各自的结构代价：主管易成瓶颈、流水线放大上游错误、辩论成本随轮数增长且可能一致地错、群聊易跑题、层级调试最难。
+- [多智能体通信：消息传递、共享文件、任务板与结构化交接](concept/multi-agent-communication.md) — 多智能体之间传递信息的四种方式与取舍，以及核心原则：子代理不共享上下文，只共享显式传递的内容；并补充 A2A 作为跨实现的任务委派协议。
+- [多智能体与单智能体的取舍边界](concept/multi-agent-vs-single-agent.md) — 多智能体是工程折中而非能力升级：可并行的只读子任务最适合拆分，步数少、强顺序依赖、需频繁共享隐式上下文、预算或延迟敏感、缺少可靠验证手段时应留在单智能体。
+- [仿真到现实的现实差距与对策](concept/sim-to-real-reality-gap.md) — sim-to-real 在物理引擎里训练再迁移到真机，主要障碍是摩擦、形变、光照与传感器噪声造成的现实差距，常用域随机化与系统辨识缓解。
+- [分布式并行切分方式：数据并行、张量并行与流水并行](concept/parallelism-strategies.md) — DP 切 batch、TP 切层内矩阵乘、PP 切层；三者在通信频率、互联要求和气泡问题上的取舍；并指向序列并行（Ring Attention / Ulysses）作为长序列场景的补充切分维度；补充训练侧 TP 应尽量留在机内、跨机只走 PP 与 DP 的案例证据，以及推理侧 TP 不跨机、PP 拉长首 token 延迟、副本优先于切分。
+- [分布式训练常见故障：straggler、OOM 与 checkpoint 一致性](concept/distributed-training-failures.md) — 同步步被慢卡拖累、显存溢出常由序列变长或激活未重计算引起，以及分片 checkpoint 必须与并行拓扑对应、保存完整状态并支持 reshard；补充网卡降速造成的整机慢节点、张量并行跨机放大延迟敏感小消息、数据预处理 CPU 打满，以及按总时长约 10% 预留失败与重启损耗。
+- [分词器与模型不匹配](concept/tokenizer-model-mismatch.md) — config、权重与 tokenizer 版本不一致导致编号语义变化，症状隐蔽，需核对词表大小与特殊 token 编号。
+- [分页 KV 管理与 PagedAttention](concept/paged-attention.md) — 把 KV 切成固定大小的块按需分配、非连续存放，消除按最大长度预分配造成的内碎片，并让前缀共享成为可能；补充块表寻址、写时复制共享、跨请求共享时块表指向同一批物理块并用引用计数管理生命周期、块大小取值区间与抢占换出，以及 vLLM 侧的参数顺序与块大小实测结论；并补充注意力 kernel 侧由推理引擎把不连续缓存块拼成逻辑连续视图的配合方式。
+- [公开基准与真实业务的错位与相关性检查](concept/benchmark-to-business-mapping.md) — 公开基准与业务场景在任务分布、评价标准与失败代价三处错位，因此只适合粗筛；可用自建用例排名与公开基准排名并排比较做相关性检查，顺序差异大说明基准与任务不同构。竞技场类偏好榜测的是闲聊偏好，对结构化抽取、长文档问答与工具调用几乎没有参考价值，对消费级写作助手则是最贴近真实满意度的公开信号之一。
+- [供应商风险与版本漂移](concept/vendor-risk-and-version-drift.md) — 选型要评估供应商可用性历史、限流与区域部署、数据是否用于训练与日志保留、合规认证，以及不改名更新模型造成的版本漂移和锁定风险；API 锁定在提示词、工具协议、微调产物与计费模型上，开放权重锁定在硬件与框架上。监管侧还需判定提供者/部署者角色、按清单做供应商尽调并建好日志追溯链路。
+- [过程奖励与结果奖励（PRM/ORM）](concept/process-vs-outcome-reward.md) — 结果奖励只看最终答案、信号稀疏但便宜；过程奖励对推理每一步打分、信号密集但依赖步级标签，二者解决不同问题且过程奖励不能替代最终校验。
+- [过度拒答（Over-refusal）](concept/over-refusal.md) — 过度拒答的成因、隐性损害与四类缓解思路：正样本、意图与词汇区分、分层响应、误拒评测；补充在「看似敏感实则安全」提示集上测误拒率并与攻击成功率同等重要，以及无对照组无法区分更安全与更爱拒答。
+- [函数调用与工具使用](concept/function-calling-tool-use.md) — 模型输出结构化工具调用请求、宿主执行并回填结果的基础机制，以及工具 schema 设计、并行/流式调用、错误返回与结果注入的要点；补充 MCP 作为标准化集成层的定位与「集成层不等于安全层」的边界，少量自建工具、单一应用、不打算复用时直接写 function calling 最省事，工具被多个宿主复用或能力方与应用方分属不同团队时 MCP 的 N+M 收益才显现。
+- [合成数据：来源、收益与风险](concept/synthetic-data.md) — 合成数据的主要来源包括强模型生成、改写与回译、程序化构造和自举式自我对话；本页补充指令数据合成的种子—扩展—生成—过滤—配比管线、过滤优先于生成、去污染与多样性控制，收益在补稀缺领域、格式对齐与可控难度，风险在分布收窄、错误放大与同质化。
+- [护栏与内容审核：输入侧、输出侧与分层组合](concept/guardrails-input-output-moderation.md) — 围在模型外的输入/输出检查层：提示注入与越权请求靠指令数据分离与权限过滤防御、PII 入模前脱敏、输出侧防有害内容/能力泄漏/引用幻觉，并用规则、轻量分类器与大模型审核逐层过滤，分别量化误杀率与漏放率。
+- [混合 SSM-注意力架构](concept/hybrid-ssm-attention-architectures.md) — 多数层用 SSM 或线性注意力、少数层插入标准注意力的分层混排，用线性成本做长程传播并保留精确检索锚点，同时成比例降低长上下文 KV 总量。
+- [混合检索与融合策略：BM25、稠密检索与 RRF](concept/hybrid-retrieval-and-fusion.md) — BM25 擅长专有名词、编号、错误码等精确词匹配且可解释，稠密检索擅长同义改写与跨语言，两者失败模式几乎不重叠；融合可用只看名次的 RRF、需调权重的加权融合或先粗召回再精排的级联。
+- [混合精度训练：主权重、loss scaling 与格式选择](concept/mixed-precision-training.md) — 用低精度做前向反向、用 FP32 保存主权重与敏感累加，并配合 loss scaling；补充 FP16 上溢/下溢、BF16 范围限制及混合精度+Adam 每参数约 16 字节的状态占用，并附一次真实 loss spike 中精度链路的复盘证据。
+- [混合专家（MoE）与稀疏激活](concept/mixture-of-experts.md) — 把前馈层换成多个专家 FFN 并由路由器为每个 token 选择 top-k 个，从而在总参数量很大时只激活一小部分参数；总参数决定显存占用，激活参数决定每 token 计算量。
+- [基准饱和与刷榜：区分度消失与识别方法](concept/benchmark-saturation-and-gaming.md) — 头部模型差距缩到几个百分点、不同实验室分数互相交叉时基准区分度基本消失，排名退化为「是否合格」；常见刷榜手段包括针对题面调提示、训练混入同分布数据、挑选有利采样口径与只报最优子集，识别靠是否公开提示模板、采样参数、判分脚本与原始输出；污染不均匀会让旧基准差距偏大、新基准差距偏小，解读排名时需与污染信号分开看；2026 年前沿视角下评测仍是瓶颈，需按能力—成本—可靠性三轴跟踪。
+- [计算最优训练与过度训练](concept/compute-optimal-training.md) — 在给定算力下按参数量与 token 数近似同比例分配预算（Chinchilla 的约 20 token/参数），以及为降低推理成本而故意过度训练小模型的取舍。
+- [记忆的隐私、作用域与删除](concept/agent-memory-privacy-and-scope.md) — 记忆需绑定用户、项目与会话并在检索层带作用域过滤，遵循最小化（能存摘要就不存原文）、可删除（覆盖索引与备份）、可解释（指出用了哪条记忆）与按地区规则处理合规要求。
+- [架构与规模的三个常见误区](concept/scaling-misconceptions.md) — 参数量不等于能力、越深或越宽并非越好、架构只占最终表现的一小部分——三点误区及其背后的取舍。
+- [监督微调（SFT）](concept/supervised-fine-tuning.md) — 用输入—理想输出成对数据继续训练预训练模型，把下一个词预测能力收敛成指令跟随、格式、多轮角色感与拒答澄清等助手行为。
+- [渐进披露与上下文预算](concept/progressive-disclosure-context-budget.md) — 技能先只加载名称与描述这类元数据，判断相关后再读正文、按需打开附件或执行脚本，使大量技能并存也不撑爆上下文；对应描述必须自足、正文只写「不做就会错」的内容、附件按需读取三条纪律，反面模式是大而全的长手册。
+- [奖励模型：偏好数据、Bradley-Terry 与校准](concept/reward-model.md) — 把回答质量压缩成标量分数的模型：成对偏好数据、Bradley-Terry 排序损失、校准与长度偏置，以及奖励攻击的成因与缓解；并区分结果奖励（ORM）与过程奖励（PRM）的分工与局限，补充其作为 Best-of-N 验证器时判别力有限且偏好会被采样放大。
+- [结构化输出契约：三种约束强度与 schema 设计](concept/structured-output-contract.md) — 把字段与类型契约前移到生成阶段：JSON mode、函数调用与约束解码三种强度，以及 schema 设计、三层失败处理与版本化实践。
+- [竞技场排名：Elo 与 Bradley-Terry 聚合](concept/arena-elo-ranking.md) — 把匿名成对偏好投票聚合成分数榜的两种方法：增量式 Elo 与全局拟合 Bradley-Terry，以及比较图连通性、置信区间和排名稳定性对解读的影响。
+- [竞技场偏好偏差与风格控制](concept/arena-preference-biases.md) — 竞技场投票受自选样本、提示分布、展示效应、平局处理与刷票影响，长度和格式是最强混杂因素，需用长度控制、统一渲染、双盲随机顺序与去重反刷票缓解。
+- [拒绝采样与 Best-of-N：迭代筛选与推理时选优](concept/rejection-sampling-and-best-of-n.md) — 对同一提示采样多条候选再用验证器筛选：用于构造微调数据时形成采样—筛选—SFT—回到起点的迭代自我提升循环，用于推理时则直接返回打分最高的一条；收益随采样数递减，且只对「模型已经会一点」的任务有效。
+- [具身智能的感知—决策—控制闭环](concept/embodied-ai-perception-decision-control.md) — 机器人系统通常分感知、决策与控制三层，端到端路线把三层压成一个策略网络，分层路线保留显式规划并用大模型做任务分解、小模型做高频控制。
+- [开放权重与闭源 API 的交付形态取舍](concept/open-weights-vs-closed-api.md) — 从成本结构、数据边界、定制能力与锁定风险比较开放权重自托管与闭源 API，并补充「开放权重不等于开源」的许可边界与选型顺序。
+- [可解释性与行为审计：探针、稀疏自编码器与系统卡](concept/interpretability-and-behavior-audit.md) — 探针在内部激活上训练分类器做实时监控，稀疏自编码器把高维激活分解成可命名特征，行为审计则靠系统卡、红队报告、工具调用日志与版本留存回答「这个版本在什么条件下做过什么」。
+- [可扩展监督：三个断点与五条思路](concept/scalable-oversight.md) — 当模型输出超出人类可靠判断范围时，可验证性、规模与专业度三个断点会让偏好数据与人工审核失效；应对思路包括 AI 辅助评审、辩论、任务分解、弱到强泛化与审议式对齐。
+- [可验证奖励强化学习（RLVR）：奖励来源与适用边界](concept/rlvr-verifiable-rewards.md) — 用答案匹配、单元测试、格式与结构校验、约束满足等程序化判定代替人类偏好打分；适合答案可判定且模型已有基础能力的任务，成功率接近零或接近一时梯度消失，需难度分层与探索手段，并防奖励投机、难度塌缩、答案泄漏与能力窄化；并补充拒绝采样作为不计算梯度的前置基线手段。
+- [扩散与自回归生成路线对比](concept/diffusion-vs-autoregressive-generation.md) — 比较扩散与自回归在生成顺序、单步并行度、误差累积与长视频串行成本上的差异，并给出图像/视频路线的工程取舍。
+- [连续批处理（Continuous Batching）](concept/continuous-batching.md) — 以「每一步」而非「每个请求」为调度单位：请求生成完即退出、等待队列的新请求在下一步补入，避免批内长请求让 GPU 空转；收益与请求长度方差正相关，代价是抢占与公平性权衡、TPOT 抖动，chunked prefill 与 prefill/decode 分离用于缓解；容量规划需先定 SLO 再找满足 SLO 的最大吞吐。
+- [量化精度评估：困惑度之外的分层比较](concept/quantization-precision-evaluation.md) — 量化后不能只看困惑度，需按任务指标、长尾能力、指令跟随与长上下文分层评估，并用配对比较看分差分布。
+- [流匹配与整流流](concept/flow-matching-rectified-flow.md) — 流匹配与整流流直接学习从噪声到数据的速度场，使采样路径更接近直线并可压缩采样步数。
+- [门控激活与 SwiGLU/GeGLU](concept/gated-activations-swiglu.md) — 门控线性单元用一路内容、一路门逐元素相乘；act 为 SiLU 即 SwiGLU、为 GELU 即 GeGLU，门控版多一块矩阵，常把隐藏维度缩到 ReLU 版的约 2/3（约 8/3 × d）以对齐参数量。
+- [迷失在中间与长上下文替代 RAG 的边界](concept/lost-in-the-middle.md) — 关键信息放在长文开头或结尾容易被召回、放在中段召回率明显下降；长文干扰项、多跳推理与编造细节使长上下文不能简单替代检索增强；补充把关键约束前置或结尾重述、切块标注结构与二次检索确认的工程应对，以及按重要性重排证据、给证据编号与来源标签的上下文组装做法。
+- [模型可靠性与长尾失效：平均表现与关键时刻](concept/model-reliability-and-tail-failures.md) — 前沿模型的可靠性问题集中在分布外、长尾与对抗输入下的失败难以预测，平均指标好不等于关键时刻不掉链子；需要与评测、防护和治理机制一起改进。
+- [模型量化：PTQ/QAT、W4A16/W8A8 与 GPTQ/AWQ/FP8](concept/model-quantization.md) — 推理量化的基本记法与三条主流路线：PTQ/QAT、W4A16/W8A8、GPTQ/AWQ/GGUF/FP8 的适用场景与代价；补充端侧场景下 4 比特权重配较高精度激活的常见折中，以及压到 2 至 3 比特需量化感知训练或对敏感层保留高精度；并从效率主线看量化的定位与分场景配置。
+- [模型许可与开源定义：开放权重、限制条款与输出权利](concept/model-licensing-and-open-source-definition.md) — 区分真正开源、开放权重与仅开放推理服务，梳理商用门槛、署名、竞品限制、相同许可传播、可接受使用政策与终止变更等条款，并说明训练数据许可与输出权利的边界。
+- [模型选型的评测外维度：任务级成本、尾延迟、上下文与工具调用](concept/model-selection-dimensions.md) — 公开榜单只给能力区间，选型还要先判断开放权重自托管还是闭源 API，并按任务级成本、P95/P99 尾延迟、有效上下文、工具调用与供应商风险决策。
+- [模型自噬与多样性坍塌](concept/model-collapse.md) — 用模型自己的输出继续训练会反复强化高概率模式、削掉分布尾部，形成模型自噬；纯合成且无真实数据锚定的循环里尤其明显。
+- [批大小的非线性：带宽受限区、计算受限区与经济批大小](concept/batch-size-economics.md) — decode 每步都要重读权重，batch 小时带宽受限、吞吐随 batch 近似线性上升且 token 间隔几乎不变；batch 增大后进入计算受限区、单 token 间隔上升、尾延迟恶化，最终由 KV 占用与排队主导；经济批大小即在满足 SLO 前提下能开的最大 batch，必须实测。
+- [评测方差与置信区间：Wilson、配对比较与显著性](concept/eval-variance-confidence-intervals.md) — 单次评测方差来自样本量、采样温度、题目难度分布与判分器，框架层还会叠加配置、缓存与并发噪声；比例指标用 Wilson 区间，成对比较按题计算差值或用 bootstrap，并考虑多重比较；补充基线表与回归项标注。
+- [评测基准的分类与读法：题面来源、判分方式、分数聚合](concept/eval-benchmark-taxonomy.md) — 读懂一个基准先看题目从哪来、答案怎么判、分数怎么聚合三件事，再按知识类、推理与竞赛数学、代码与工程分类理解能力切面；补充竞技场式人类偏好榜作为独立类别，以及 pass@k 这类聚合口径与评测方差对分数可比性的影响。
+- [评测集去污染（Decontamination）](concept/benchmark-decontamination.md) — 从训练集中移除与评测集重叠的样本，常用 n-gram 重叠检测，避免评测分数被系统性高估；本页补充污染三条来源（预训练语料、后训练间接泄漏、公开答案与格式泄漏）、n-gram/向量近似/扰动变体三类检测、私有留出集与动态生成等缓解，以及污染不均匀对排名的影响。
+- [评测框架设计：配置即代码、缓存与结果存储](concept/evaluation-harness-design.md) — 把一次评测定义成可版本化配置，并用请求级/判分/数据集三层缓存、并发退避、逐样本明细存储与 CI/离线分层来保证结果可复现、可归因与成本可控。
+- [前缀缓存（Prefix Caching）](concept/prefix-caching.md) — 按内容哈希复用共享前缀的 KV 块以跳过对应 prefill；补充块级哈希、多轮对话复用、租户隔离、淘汰策略与四项评测指标，以及「零损失压缩」视角下的引用计数共享、稳定内容放前/易变内容放后的提示组织约束与按风险排序的压缩推进顺序。
+- [全局范数梯度裁剪](concept/gradient-clipping.md) — 按全局范数把梯度裁到 1.0，作为防 loss spike 的第一道防线，并监控裁剪前原始范数判断阈值是否合理。
+- [任务分解粒度与可验证中间产物](concept/task-decomposition-granularity.md) — 好的任务分解要求每步有明确完成判据、产物可检查、依赖显式；粒度以一步一个可验证产物为准，并把计划写成带状态的结构化待办列表。
+- [上下文工程的预算分配与位置效应](concept/context-engineering-budget-and-order.md) — 先给上下文窗口做预算再填内容：系统提示与工具定义、检索证据、对话历史、输出预留四类切分，配单条证据长度/证据条数/历史轮数的硬上限与占用可视化；并按开头结尾更易被采纳、中段易被忽略的位置效应把关键证据靠近问题放置或按重要性重排。
+- [上下文压缩与裁剪：抽取式、摘要式与结构化抽取](concept/context-compression-tradeoffs.md) — 三种压缩手段的取舍——抽取式只保留相关句子最安全、摘要式压缩比高但可能丢细节或引入偏差、结构化抽取适合字段明确的文档；判据是删掉之后答案是否还成立，噪声会主动拉低忠实度。
+- [生成媒体评测维度：保真度、可控性、一致性与效率](concept/generative-media-evaluation-dimensions.md) — 生成媒体评测的四个维度：保真度与视频时序一致性、可控性、语义与主体一致性、以及达到同等质量的采样步数与墙钟效率。
+- [世界模型：状态转移、潜空间想象与视频模拟器](concept/world-models.md) — 世界模型是智能体内部对环境动态的预测模型，按表示方式分像素预测与潜空间预测，可用于想象 rollout，也可把视频生成模型当作学到的模拟器。
+- [世界模型的评估维度：误差增长、反事实与物理不变量](concept/world-model-evaluation.md) — 判断世界模型要看预测误差随步长的增长曲线、对反事实动作的响应、物理不变量是否保持，以及在下游规划任务上是否真正省样本、提成功率。
+- [视觉—语言—动作模型（VLA）](concept/vision-language-action-models.md) — VLA 以预训练视觉语言模型为骨干，把动作离散成 token 或加动作头，用遥操作数据微调，继承语义理解与指令泛化能力但依赖大量带动作标注的机器人数据。
+- [数据配比与退火阶段](concept/data-mixture-and-annealing.md) — 按领域设置采样权重，可用小规模代理模型搜索配比，并在训练末期提高高质量语料权重做退火。
+- [数据重复训练与收益递减](concept/data-repetition.md) — 数据受限时重复训练是合理选择，但前几轮重复的收益接近新数据、之后迅速递减；重复检测既包括训练前去重，也包括训练中监控模型对重复内容的记忆程度。
+- [缩放定律（Scaling Law）](concept/scaling-laws.md) — 测试损失随参数量、数据量与算力按幂律下降的经验规律，以及 Kaplan 与 Chinchilla 在预算分配上的分歧和外推风险。
+- [特殊 token、对话模板与 padding](concept/special-tokens-and-padding.md) — 序列起止、填充、角色标记等特殊符号的定义与对齐要求，以及解码器模型左侧 padding 和对话模板一致性的实践要点；补充约束解码需显式允许结束符并屏蔽控制 token。
+- [通信与计算重叠](concept/communication-computation-overlap.md) — 用梯度分桶、FSDP 参数预取和 PP 的 1F1B 调度把通信藏进计算；专家并行靠 all-to-all 路由 token，是 MoE 训练的主要瓶颈之一。
+- [统一多模态理解与生成的三类路线](concept/unified-multimodal-generation-routes.md) — 统一理解与生成的三类路线：全离散自回归、按模态切换损失的混合目标、以及理解模型外挂扩散头的组合方案。
+- [投机解码（Speculative Decoding）](concept/speculative-decoding.md) — 用便宜草稿先猜多个 token、目标模型一次前向并行验证的推理加速方法；收益取决于接受率、批大小与硬件带宽算力比，低并发低延迟场景最有效。
+- [投机解码的草稿来源与 Medusa/EAGLE 变体](concept/speculative-decoding-draft-architectures.md) — 独立小模型、Medusa 多解码头、EAGLE 特征层草稿以及检索式草稿等来源的差异与代价。
+- [投机解码的拒绝采样与无偏性](concept/speculative-decoding-rejection-sampling.md) — 以 min(1,p/q) 接受草稿 token、拒绝时从 max(0,p−q) 残差分布重采样，使输出分布严格等于目标模型；top-k/top-p 与温度缩放会破坏无偏性。
+- [图检索与向量检索的组合与路由](concept/graphrag-retrieval-composition.md) — 生产中很少只用图：常见做法是向量或 BM25 先定位段落、从段落识别实体、在图上扩展一跳或两跳邻居、把子图序列化进上下文；也可按问题类型在局部检索（实体邻域）与全局检索（社区摘要）之间路由，路由判错比不路由更糟。
+- [推理成本模型：每百万 token 成本与输入输出不对称](concept/inference-cost-model.md) — 每百万输出 token 成本约等于每小时总成本除以每小时产出的百万 token 数，分母要用峰值吞吐乘以有效利用率而非峰值；输入走 prefill 可并行可复用、单位成本低，输出逐个 decode、单位成本高一个量级；闭源 API 是变动成本、自托管是固定成本加运维，闲置容量是隐性成本；推理链变长与 Agent 多轮调用会放大 token 量，效率手段（稀疏化、量化、投机解码）各有代价。
+- [推理服务容量规划：SLO、瓶颈与有效吞吐](concept/inference-capacity-planning.md) — 容量规划的核心是先定服务等级目标，再找满足 SLO 的最大吞吐；需区分 TTFT、TPOT/ITL、输入/输出吞吐与并发，按算力、显存带宽、KV 容量、调度通信四类瓶颈定位，并用真实长度分布与开环到达压测；补充经济批大小、副本优先扩展与闲置容量成本。
+- [推理时计算与推理模型：长思维链、可验证奖励与思考预算](concept/test-time-compute-and-reasoning-models.md) — 把更多算力从训练搬到推理时：用长中间推理、可验证奖励强化学习、拒绝采样蒸馏与推理阶段搜索提升数学代码等任务正确率，并关注收益边界、理由真实性与思考预算控制。
+- [推理引擎定位与取舍：vLLM / SGLang / TensorRT-LLM](concept/inference-serving-engine-tradeoffs.md) — 三个主流推理引擎的定位差异：vLLM 强在模型覆盖与生态、SGLang 强在前缀复用与结构化输出、TensorRT-LLM 强在单卡极限性能，代价分别是抽象层多、生态较小与编译版本耦合；换引擎、换量化或换卡后必须重测容量，不能外推。
+- [推理引擎评测的三个误区](concept/serving-benchmark-pitfalls.md) — 拿厂商 benchmark 直接做容量规划、只看 tokens/s 不看首 token 延迟与 P99、以为换引擎能解决一切——三点误区及各自的正确做法；补充把每卡吞吐当每元吞吐、用离线批处理吞吐给在线服务做预算、忽略 P99 与人力运维成本四类成本侧误区。
+- [推理硬件取舍：显存容量、带宽、互联与算力](concept/hardware-selection-for-inference.md) — 按顺序看四个维度：显存容量决定能放什么（权重加 KV，长上下文下 KV 常比权重还大）、显存带宽决定 decode 速度上限、互联决定能不能切张量并行、算力尤其低精度算力决定 prefill；此外 CPU、内存与网络也可能先成为瓶颈。
+- [位置编码：绝对编码、相对偏置与 RoPE](concept/position-encoding.md) — 注意力本身对顺序不敏感，位置编码把顺序信息注入注意力计算；绝对编码给「第几个位置」，相对编码与 RoPE 直接表达相对距离，RoPE 用旋转矩阵使内积只依赖夹角差。
+- [现代 LLM 相对 2017 版的四处改动](concept/modern-llm-recipe.md) — LayerNorm 换 RMSNorm、正弦绝对位置编码换 RoPE、ReLU 前馈换 SwiGLU、多头注意力换 GQA，四点合起来即常说的「Llama 式」解码器配方；本页补充 RMSNorm 与门控激活的取舍入口。
+- [序列并行：Ring Attention 与 DeepSpeed-Ulysses](concept/sequence-parallelism.md) — 沿序列维切分以缓解长序列显存压力：Ring Attention 让各卡持有 KV 分块并沿环传递、通信与计算重叠，Ulysses 用 all-to-all 在序列维与头维之间互换。
+- [选型前的任务分解与自建测试集](concept/task-decomposition-for-model-selection.md) — 把业务拆成意图分类、信息抽取、摘要、长文档问答、代码修改、多轮工具调用等原子任务，定义输入分布、输出判据与错误代价，并从真实流量抽五十到两百条样本构成测试集，同时保留端到端组合任务。
+- [训练数据去重（精确与近似）](concept/dataset-deduplication.md) — 用 URL 归一化与文档哈希做精确去重，用 MinHash 加 LSH 或后缀数组做近似去重，并强调段落级去重常比文档级更有效；补充训练中通过成员推断类指标或逐样本 loss 分布监控重复内容记忆程度。
+- [训练长度、推理窗口与有效上下文长度](concept/effective-context-length.md) — 训练长度、推理窗口配置与有效上下文长度是三个不同的数，有效长度往往最小且最该用真实长文任务测量；补充 RULER 式「长度 × 任务」曲面与 NIAH 只能当下限检查的评测口径。
+- [验证器类型与选择偏差](concept/verifier-types-and-selection-bias.md) — 四类验证手段（规则验证、奖励模型、自我验证、多数投票）在可靠性与覆盖面上的差异；验证器判别力不足时采样再多也只是在噪声里挑，验证器系统性偏好长回答或特定格式时 Best-of-N 会放大该偏好。
+- [引用锚点与可追溯性](concept/citation-anchors-and-traceability.md) — 每个片段携带文档 ID、标题路径、页码或段落号等可回溯锚点，生成时要求按锚点引用、后处理校验锚点真实存在，并让模型给出「哪一段支持了哪个结论」的对应关系，以便区分证据错还是推理错。
+- [优化器参数分组](concept/optimizer-parameter-grouping.md) — 按维度与用途给嵌入/输出层和 LayerNorm 参数分别配置学习率倍率与权重衰减，避免全局一套超参。
+- [语义缓存（Semantic Cache）](concept/semantic-cache.md) — 用嵌入向量检索历史问答、相似度超过阈值就直接返回旧答案的缓存方式；风险在相似不等于等价、知识更新后一致性失效与跨用户权限泄露。
+- [预热与学习率衰减调度](concept/learning-rate-schedule.md) — 预训练常见的 warmup + cosine/linear 衰减，以及可延长中间段的 WSD 三段式调度；补充峰值学习率与 warmup 长度对稳定性的影响。
+- [预训练成本估算：6ND、显存与 MFU](concept/training-cost-estimation.md) — 用 6ND 估 FLOPs、按每参数约 16 字节估状态显存、再用卡数×峰值×MFU 估训练时长，并预留失败重启与口径换算的成本估算方法。
+- [预训练数据采集与许可边界](concept/data-collection-licensing.md) — 预训练语料的常见来源类型，以及为每条记录保留来源 URL、抓取时间与许可证标签的可追溯做法；补充合成数据带来的许可复杂化与生成模型、生成时间、提示模板版本、来源语料的追溯要求。
+- [预训练数据流水线的常见误区](concept/data-pipeline-pitfalls.md) — 预训练数据流水线的常见误区：清洗越狠越好、只做文档级去重、配比一次定死，以及数据侧只看显存占用而忽略 CPU 预处理饱和；附一次 loss spike 故障中「过滤规则放宽」的实证。
+- [约束解码（Constrained Decoding）](concept/constrained-decoding.md) — 在每步采样前按当前语法状态生成 token 掩码、把非法 token 分数置为负无穷，从生成过程保证结构化输出可解析；覆盖 FSM/PDA、tokenizer 边界、工具调用与代价。
+- [越狱与提示注入的防御层次](concept/jailbreak-and-prompt-injection.md) — 越狱与提示注入的区别，以及数据、系统、工具、输出、监控五层纵深防御；补充自动化红队用越狱模板、角色扮演、多轮诱导、编码混淆与翻译绕过批量生成攻击提示，但攻击模型与被测模型可能共享盲区，判分器本身也会被绕过；评测需同时报告攻击成功率、拒答率与误拒率，并与运行时防护叠加。
+- [灾难性遗忘与缓解](concept/catastrophic-forgetting.md) — SFT 数据分布远窄于预训练，训久了会导致通用能力、长尾知识和其他语言表现下降，可用回放、低学习率、限制轮数、LoRA 与正则项缓解。
+- [在线蒸馏与曝光偏差](concept/online-distillation.md) — 让学生在自己生成的序列上接受教师逐词打分，以缓解训练与推理分布不匹配，代价是双模型前向开销与错误状态处理。
+- [长度课程：分阶段加长上下文](concept/length-curriculum.md) — 绝大部分 token 用 4K–8K 训练，最后百分之十到二十的阶段把长度升到目标值并降低学习率，避免全程长序列的高昂算力。
+- [长上下文推理显存构成与分块 prefill](concept/long-context-serving-memory.md) — 长上下文推理显存由 KV cache、prefill 激活峰值、注意力工作区与权重框架开销组成，KV cache 常是解码阶段最大项，分块 prefill 可压平激活峰值但抬高首 token 延迟；长上下文请求的首 token 延迟可能远高于短请求，容量规划需单独设配额。
+- [长上下文外推：位置插值、NTK-aware 缩放与 YaRN](concept/long-context-extension.md) — RoPE 频率基底决定「多远算远」，超出训练长度的位置会落到没见过的相位区间；PI 整体压缩位置、NTK-aware 按频率分层缩放、YaRN 分段处理并修正注意力温度，三者都属训练后再扩展；补充只改位置编码而不做长序列数据训练的效果边界，以及算力、显存、能力三层拆解与有效上下文长度的测量。
+- [长上下文训练数据的来源与构造](concept/long-context-data.md) — 天然长文档是主力，配合保留文档边界的打包、拼接相关文档与代码/结构化数据合成；关键是拼接内容必须相关，无关硬拼会让模型学会忽略远距离信息。
+- [长周期 Agent 任务：工具接口、目标保持与权限约束](concept/long-horizon-agent-tasks.md) — Agent 输出从文本变为动作序列后，长周期任务需解决工具接口标准化、几十步后目标保持与循环检测、写文件/发请求/执行命令的权限约束，以及环境昂贵且方差大的评测瓶颈。
+- [蒸馏的能力迁移边界](concept/distillation-capability-transfer.md) — 格式风格、解题套路与拒答边界较易迁移，推理链结构与领域知识部分迁移，教师规模带来的容量红利难以迁移；蒸馏不是免费获得同等能力的捷径。
+- [蒸馏的许可与合规边界](concept/distillation-licensing.md) — 用教师模型输出训练学生受教师服务条款与开放权重许可约束，需确认是否允许该用途、署名/相同许可要求与商业竞争限制。
+- [正文抽取与质量过滤](concept/text-cleaning-quality-filtering.md) — 从 HTML 抽取主体文本、做语言识别分流，再用启发式规则与模型打分两层过滤低质量文档。
+- [证据冲突的组装期处理](concept/evidence-conflict-handling.md) — 多段证据互相矛盾时应在组装阶段按版本与权威性排序、标注日期与来源等级，无法消解时显式声明冲突；该问题也是 RAG 四类核心失败中的上下文冲突。
+- [知识库结构、交叉引用与去重](concept/knowledge-base-structure-and-dedup.md) — 概念页负责机制与取舍、主题页负责任务导航，同一事实只详写一处其余链接过去，并用孤页、死链检查与别名表控制结构腐化。
+- [知识库可持续维护：工作流、模板、自动化与责任人](concept/knowledge-base-sustainable-maintenance.md) — 把知识库接入日常调研与复盘、用固定小节模板降低写作门槛、用自动化检查死链缺字段与超期页面、每季度做删减评审并明确 owner。
+- [知识库来源分层与结论标注](concept/knowledge-base-source-tiers.md) — 按一手材料、二手综述、工程经验与榜单四层标注来源可信度，结论性表述尽量挂一手来源，并把常见做法与已验证事实分开。
+- [知识库时效标记与版本化](concept/knowledge-base-freshness-versioning.md) — 每页记录最后核对日期、适用模型或版本范围与结论前提，把价格、上下文长度、榜单名次、接口参数等易变内容单独设区块，过时页面标记为历史而非删除。
+- [知识蒸馏：logit 蒸馏与序列蒸馏](concept/knowledge-distillation.md) — 教师到学生的两类监督信号：匹配完整概率分布的 logit 蒸馏与只用生成文本的序列蒸馏，以及词表对齐、温度/截断近似等工程约束；补充端侧把蒸馏用于把能力压进小容量而非只压体积，且蒸馏数据与端侧真实任务分布不符会在关键场景掉点。
+- [中途评测的局限：few-shot 波动、污染与能力涌现](concept/midtraining-evaluation-limits.md) — 预训练中途用标准 benchmark 打分时，小样本波动、基准污染与能力非线性涌现会让分数难以外推，定位应是发现异常而非预测终点。
+- [重排（Rerank）：cross-encoder 的成本与收益](concept/reranking-cross-encoder.md) — cross-encoder 把查询与文档拼在一起过模型、能建模细粒度交互且精度通常明显高于双塔向量检索，但无法预计算、延迟与成本随候选数线性增长；常见折中是召回数十到两百条再重排取前五到十条，并顺手做相关性阈值判断。
+- [注意力变体：MHA / MQA / GQA / MLA](concept/attention-variants.md) — 通过减少 KV 头数（MQA、GQA）或把 K/V 联合压缩到低维潜向量（MLA）来降低 KV 成本的四种注意力组织方式，以及各自的代价与选型判断；并补充 GQA 与 FlashAttention 配合时多个查询头共享键值头、不需要复制键值。
+- [状态空间模型（SSM）](concept/state-space-models.md) — 用固定大小隐状态递推扫描序列的模型族：计算随长度线性增长、推理显存恒定，训练可用并行扫描或卷积核，代价是状态压缩带来的有损记忆。
+- [追踪数据的脱敏与保留策略](concept/log-privacy-and-retention.md) — 日志默认不落原文提示与完整用户输入或做哈希掩码，确需排查时按申请临时开启并留审批记录；保留期按合规设定、到期清理，追踪数据需访问控制与敏感字段单独加密，务实做法是摘要入库、原文不入库。
+- [字节级 BPE 的训练与编码](concept/byte-level-bpe.md) — 按 UTF-8 字节统计高频相邻符号对并记录合并顺序，编码时按优先级贪心合并；无 OOV 但中文与 emoji 易被切成多个字节 token；补充约束解码下字节级 token 与字符级语法的对齐问题。
+- [自注意力（Self-Attention）](concept/self-attention.md) — 用 Q/K/V 三组投影与 softmax(Q·Kᵀ/√d_k) 相似度矩阵让序列任意两位置直接交互，可整条序列并行计算，代价是计算量随序列长度二次增长；并补充标准实现显式构造 n×n 分数矩阵写回显存再读回，使瓶颈落在显存读写而非浮点运算。
+- [A2A 跨域治理：身份、授权、委派链与审计](concept/a2a-cross-org-governance.md) — 跨组织调用需短期令牌证明身份、把授权细到技能与数据并绑定任务、委派链不放大权限、双方留痕审计，并用签名卡片、可信注册中心、黑白名单与数据边界控制信任。
+- [A2A 与 MCP 的分工：代理调用代理 vs 代理使用工具](concept/a2a-vs-mcp.md) — MCP 解决 Agent 怎么用工具与取数据，粒度是函数与资源；A2A 解决 Agent 怎么用另一个 Agent，粒度是跨进程跨组织的任务；无状态能力用 MCP，有状态黑箱用 A2A。
+- [A2A Agent 卡与任务生命周期](concept/a2a-agent-card-and-task-lifecycle.md) — Agent 卡描述身份、技能、接口、安全方案与交互模式；任务状态机含提交、工作中、需要输入、完成、失败、取消，并支持流式事件、推送通知、产物与幂等重试。
+- [AdamW 优化器与解耦权重衰减](concept/adamw-optimizer.md) — Adam 的一阶/二阶动量与偏差校正，以及 AdamW 将权重衰减解耦为直接减去 lr·λ·θ 的写法。
+- [Agent 规划范式：ReAct 与 Plan-and-Execute](concept/agent-planning-paradigms.md) — 边想边做的 ReAct 与先定计划再执行的 Plan-and-Execute 两类范式，以及实践中先粗计划、步内 ReAct、偏差时重规划的混合形态和不适用复杂规划的场景。
+- [Agent 轨迹评估：过程正确与结果正确](concept/agent-trajectory-evaluation.md) — 结果正确但过程危险是 Agent 评测常见假阳性，需检查禁止工具调用、篡改评测脚本、未授权写入与无效重试，实践上以结果为主、过程设否决项并抽样人工复核；并补充 harness 轨迹记录与失败分类入口。
+- [Agent 基准的局限：SWE-bench、τ-bench 与失败分布](concept/agent-benchmark-limitations.md) — SWE-bench 类基准受测试覆盖率、单点修复、仓库版本固定与可维护性判分限制，τ-bench 类基准受用户模拟器偏见与写死规则限制；二者适合比较同类能力，不宜直接换算生产力，且应要求失败类型统计。
+- [Agent 记忆：工作记忆压缩、长期形态与写入策略](concept/agent-memory.md) — 记忆要解决上下文窗口有限与会话会结束两个矛盾；工作记忆按滑动窗口、摘要、结构化状态、外置加检索四档压缩，长期记忆分向量库、结构化记录、文件系统与图四种形态，写入需回答记什么、怎么去重、何时过期并区分模型提议与用户确认。
+- [Agent 技能（Skill）：结构、边界与质量要求](concept/agent-skills.md) — 技能是把可复用流程、判断标准与配套资料打包成的模块，由名称、描述、触发条件、步骤、工具与资源、验收标准、边界七部分组成；本页还覆盖技能与系统提示、工具、子代理的分工判断，以及可测试、可组合、可审计、可度量四项质量要求。
+- [Agent 可观测性与失败分类：轨迹、成本与回归集](concept/agent-observability-and-failure-taxonomy.md) — 用完整轨迹记录每轮输入输出与工具调用，按 token、工具调用次数与墙钟时间统计成本，把失败分成工具选错、参数错、上下文丢失、规划错误、环境问题、权限拒绝与提前终止；多智能体场景下调试成本几乎全在归因上，需在轨迹里记录「谁做了什么、依据是什么」，并单独盯住错误传播、成本爆炸、收敛失败与一致性幻觉。
+- [Agent 评测的环境可复现性](concept/agent-evaluation-environment-reproducibility.md) — Agent 评测结果依赖环境状态、工具版本、外部依赖与预算设置，需用容器快照、固定初始状态与工具版本、隔离网络并把步数/token/墙钟预算写进任务定义；框架层面还要配置即代码、三层缓存、逐样本记录与 CI/离线分层。
+- [Agent 评测指标：成功率之外的成本、风险与部分完成](concept/agent-evaluation-metrics.md) — 成功率是主指标但会掩盖成本与风险，需同时记录平均步数与工具调用、token 与金额成本、墙钟延迟、无效动作比例、副作用、人工接管率与部分完成度，并交叉解读。
+- [Agent 权限与沙箱：最小权限、分级审批与审计](concept/agent-permissions-and-sandbox.md) — Agent 默认按最小权限运行：限定读写范围、按需开放网络、把命令执行放进沙箱，并对写操作与不可逆操作做分级审批和审计日志。
+- [Agent 上下文管理：截断、摘要、压缩与外置](concept/agent-context-management.md) — Agent 运行中控制上下文预算的五类手段：截断长工具结果、摘要早期对话、接近上限时压缩历史、把大块内容外置到文件或检索库、用结构化任务清单保存状态；并补充记忆视角下的常见组合、多智能体场景下子代理不共享上下文因而交接必须自包含，以及「原文在外部可查」的底线。
+- [Agent 失败恢复：重规划、回滚与检查点](concept/agent-failure-recovery.md) — 规划执行中的五类恢复手段：显式触发条件的重规划、写操作前的回滚、关键步骤后的检查点、保守做法的降级，以及到预算上限就停止并汇报的放弃。
+- [Agent Harness：循环组成与四层部件](concept/agent-harness.md) — 包在模型外的工程层：组装上下文、调用模型、执行工具、回填结果并判断终止；含模型调用、工具执行、上下文管理与控制四层。
+- [AI 风险分级与部署门槛](concept/ai-risk-tiering-and-deployment-gates.md) — 按能力上限、自主性、可访问性与领域危害分级，并把部署前危险能力评测与红队、部署中漂移与越狱监控、部署后事件上报与回滚开关写进组织流程；同时对齐 EU AI Act 按用途分档与按角色分工的监管门槛。
+- [Computer Use 与 GUI 代理](concept/computer-use-gui-agent.md) — 让模型直接看屏幕截图并操作鼠标键盘来使用软件，绕过 API 限制但慢、脆且权限极大；核心是截图-理解-动作循环。
+- [CUDA Graph 捕获与算子融合](concept/cuda-graph-and-kernel-fusion.md) — decode 每步计算极短、kernel launch 开销占比高，用 CUDA Graph 捕获整串 kernel 重放，并配合算子融合与 attention 后端切换；难点在批大小与序列长度每步变化的动态 shape，并补充投机解码树验证与 CUDA Graph 的兼容性代价。
+- [DPO 与偏好优化变体（IPO/KTO/ORPO/SimPO）](concept/dpo-family.md) — 直接偏好优化把奖励建模与强化学习两段式改为策略与参考模型上的分类式损失，并衍生出 IPO、KTO、ORPO、SimPO 等减少组件与显存的变体。
+- [Embedding 相似度与归一化：余弦、内积与查询文档一致性](concept/embedding-similarity-normalization.md) — L2 归一化后余弦与内积等价；检索失效先查查询侧与文档侧模型或指令前缀是否一致，并注意非对称编码要求。
+- [Embedding 选型：语言、领域、维度与部署](concept/embedding-selection.md) — 从语言覆盖、领域适配、向量维度与部署方式四个维度选 embedding，并用自有真实查询做 recall@k 小规模召回测试。
+- [EU AI Act 风险分级：按用途四档](concept/eu-ai-act-risk-tiers.md) — EU AI Act 按预期用途把 AI 系统分为不可接受、高风险、有限风险与最小风险四档，同一基础模型因用途不同可落入不同档位。
+- [EU AI Act 义务分工：GPAI 提供者、高风险系统提供者与部署者](concept/eu-ai-act-obligations-by-role.md) — GPAI 提供者需技术文档、训练数据摘要、版权政策与下游信息；系统性风险模型另需评估、对抗测试、事件报告与网络安全；高风险系统提供者与部署者各有生命周期义务。
+- [FlashAttention：分块、在线 softmax 与重计算](concept/flash-attention.md) — 用分块把 Q/K/V 放进片上高速缓存、以 online softmax 逐块累加、反向重算避免保存 n×n 分数矩阵，把注意力显存从平方级降到线性且不改变计算量；并补充三个版本「算法可行—调度合理—贴合硬件」的演进、与变长序列/GQA/分页缓存的配合、收益边界与 xFormers 等同类取舍。
+- [FP8 训练：细粒度缩放与硬件算子支持](concept/fp8-training.md) — FP8 训练依赖细粒度缩放与硬件/算子支持，通常逐模块灰度替换而非全局切换。
+- [GraphRAG 的成本与适用判断](concept/graphrag-cost-and-fit.md) — GraphRAG 有三类成本：索引期抽取成本（与文档量线性相关且显著高于普通向量化）、更新成本（新增文档要重抽重连重摘要）、查询期子图膨胀；是否值得看普通 RAG 失败样本里「缺关联」而非「缺段落」的占比。
+- [GraphRAG 建图：抽取、消歧与溯源](concept/graphrag-knowledge-graph-construction.md) — GraphRAG 建图流程为文档→实体与关系抽取（大模型输出结构化三元组）→实体消歧与合并→写入图存储→为节点与边保留原文出处；抽取质量是天花板，schema 需先枚举关系类型并用多次抽取取交集做一致性过滤。
+- [GraphRAG 社区检测与层次化摘要](concept/graphrag-community-summarization.md) — 用社区检测把图切成不同粒度的社区并为每个社区生成摘要，查询时在摘要上做 map-reduce 式汇总以回答全局概括类问题；代价是索引期多跑一遍全量文档、更新需增量维护，且摘要是模型的二次创作，必须挂回原始节点可下钻。
+- [GRPO（分组相对策略优化）：去掉价值模型的组内基线](concept/grpo.md) — 对同一提示采样一组回答，用组内奖励的均值与标准差归一化得到每条回答的相对优势，再用类似 PPO 的裁剪目标更新策略并保留对参考模型的 KL 惩罚，因而不需要与策略同规模的价值网络；代价是每个提示要生成整组完整回答，组内奖励全同则优势全为零。
+- [GUI 代理的安全边界：沙箱、敏感操作与注入防御](concept/gui-agent-security.md) — GUI 代理拥有接近人的操作权限，需在虚拟机/容器中运行、对支付删除等敏感操作人工确认、把屏幕文本视为不可信输入、避免长期凭证并保留录屏审计。
+- [GUI 代理的动作空间与前后置校验](concept/gui-action-space.md) — GUI 代理的最小动作集合（点击、输入、按键、滚动、截图、等待、打开/切换窗口），以及动作要有前置条件与后置校验的设计原则。
+- [GUI 代理的可靠性：视觉歧义、异步与状态漂移](concept/gui-agent-reliability.md) — GUI 代理失败的三类源头——视觉歧义、延迟与异步、状态漂移——以及元素语义优先、显式等待可观测条件、动作前重新截图核对与检查点等缓解办法。
+- [GUI 元素定位：纯坐标、元素定位与混合](concept/gui-element-grounding.md) — GUI 代理理解界面的三种落地方式：直接输出像素坐标、用可访问性树/DOM/OCR 抽取元素并编号、以及元素列表为主坐标兜底的混合方案。
+- [KL 惩罚与奖励攻击](concept/kl-penalty-and-reward-hacking.md) — KL 项把策略约束在参考策略附近，β 太小策略会钻奖励模型的空子、太大则策略几乎不动；奖励攻击源于奖励模型只是人类偏好的近似，策略会搜索其高分区。DPO 用 β 承担同类约束作用，同样两端失衡；过程奖励被优化会生成规范但空洞的推理；RLVR 下则出现绕过验证器的奖励投机（猜格式、针对可见用例写死输出、直接打印期望值），靠隐藏测试、多套判定与人工抽检对抗。
+- [KV 缓存与解码阶段的访存瓶颈](concept/kv-cache.md) — 解码生成每个 token 都要读入全部历史 K/V；本页补充每 token 缓存公式、随 batch×长度线性增长、结构变体、压缩/复用手段，以及投机解码被拒绝 token 的 KV 回滚。
+- [KV Cache 压缩：量化、驱逐与低秩](concept/kv-cache-compression.md) — 把 KV 从 FP16 降到低比特、按注意力权重或窗口驱逐 token、以及用低秩投影压缩 K/V 三类手段的收益与代价；补充量化粒度与 K/V 非对称、误差随解码步与层累积、驱逐对长文问答的掉分、与分页管理及前缀共享的关系，以及长上下文评测要点。
+- [LLM 应用的 trace 与 span 结构](concept/llm-app-tracing.md) — 一次请求由请求入口、查询改写、检索、重排、每次模型调用、工具调用与后处理等 span 组成，各记时间、输入输出摘要、token 用量、模型版本与状态码；父子关系必须记对才能回放因果，并建议用 OpenTelemetry 与生成式 AI 语义约定承载。
+- [LLM 应用的成本归因：功能、租户与模型](concept/llm-app-cost-attribution.md) — 在请求入口打少而稳定的标签并随调用链透传到每次模型调用，按功能、租户、模型三个维度聚合，从而暴露大模型做分类路由、历史对话无上限累积、检索塞入过多低质片段等浪费。
+- [LLM 应用的关键指标与告警口径](concept/llm-app-observability-metrics.md) — 延迟用 P50/P95/P99 而非均值，错误率按超时、限流、解析失败、内容拦截、工具异常分开统计，token 用量分输入输出与缓存命中，并补充空召回率、引用率、拒答率等质量指标与少而准的告警阈值。
+- [LLM-as-a-Judge：形态、偏见与校准](concept/llm-as-a-judge.md) — 用大模型给开放式输出打分的三种形态、位置/长度/自我偏好三类偏见，以及 rubric、校准集与人工复核的适用边界；RAG 忠实度判定也常用它并需人工抽检校准。
+- [loss spike 与训练稳定性](concept/loss-spike-and-training-stability.md) — 预训练 loss spike 的四类诱因、稳定化手段、回滚与数据跳过策略及监控指标的组合。
+- [Mamba 的选择性状态机制](concept/mamba-selective-state.md) — 让 B、C 与步长 Δ 随输入变化，使模型能按内容决定记住或丢弃信息；代价是打破时不变、卷积技巧失效，需要硬件友好的选择性扫描实现。
+- [MCP 的安全边界：提示注入、权限与混淆代理](concept/mcp-security-boundaries.md) — MCP 把外部内容直接送进模型上下文，风险是结构性的：提示注入、权限过大、混淆代理、第三方 Server 供应链、远程凭证管理与审计缺失；协议本身不解决，安全策略必须落在宿主与运行环境上，包括把结果当不可信数据、高危工具审批、短期令牌绑定用户与会话、来源审查与版本锁定。
+- [MCP 的角色划分、能力协商与传输方式](concept/mcp-architecture-and-transports.md) — MCP 用 JSON-RPC 2.0 把 N×M 适配矩阵压成 N+M：Host 发起会话并决定暴露哪些能力、Client 与单个 Server 一对一通信、Server 暴露资源/工具/提示；会话开始时能力协商，传输分本地 stdio 与远程 Streamable HTTP，协议只负责调用格式而策略在宿主。
+- [MoE 负载均衡：容量因子、token 丢弃与辅助损失](concept/moe-load-balancing.md) — 训练时用容量因子固定专家张量形状，超出容量的 token 被丢弃；用负载均衡损失、路由器 z-loss 与路由策略调整防止赢者通吃；补充推理批内路由倾斜、容量因子/专家复制/动态路由/请求级调度四类缓解与丢弃率监控。
+- [MoE 专家并行与工程难点](concept/moe-expert-parallelism.md) — 把不同专家放到不同设备上，token 经 all-to-all 发送到对应专家再取回；补充推理侧每层两次 all-to-all、通信量与 token 数×top-k×隐藏维度成正比、分块流水/双缓冲/拓扑感知路由、批内热点专家造成的尾延迟与专家卸载。
+- [Muon 类优化器：矩阵动量的近似正交化](concept/muon-optimizer.md) — 对二维参数矩阵的动量做近似正交化，使更新矩阵奇异值分布更均匀；实践中往往只用于隐藏层矩阵，超大规模替代 AdamW 仍是开放问题。
+- [pass@k 的无偏估计与 k 的选择](concept/pass-at-k-estimation.md) — pass@k 的定义、每题采样 n≥k 条并用组合数公式做无偏估计、成本随 n 线性增长而 k 增大收益递减，以及报告需写清 n、k、温度、top-p 与是否去重。
+- [PPO 的裁剪目标与 GAE 优势估计](concept/ppo-clipping-and-gae.md) — PPO 用新旧策略概率比的重要性采样比配合裁剪限制单次更新步长，优势由 GAE 借助价值模型估计；语言模型场景奖励只在序列末尾给一次，需把末端奖励与逐步 KL 惩罚累加成回报。
+- [RAG 的三个常见误区](concept/rag-common-pitfalls.md) — 索引不会自动保鲜、不必先上向量检索、文档灌得越多不一定越准三个误区及应对方向。
+- [RAG 的适用与不适用边界](concept/rag-fit-boundaries.md) — RAG 的适用与不适用边界，并补充排查前先确认期望答案是否在知识库中，以及问题歧义、语料类型错配、未入库新信息与产品层体验等非检索问题。
+- [RAG 评测指标：检索层与生成层分层](concept/rag-evaluation-metrics.md) — RAG 评测分检索层与生成层，并补充空召回率、引用率、用户反馈、重复提问率与检索分布形态等线上监控信号及其组合判读。
+- [RAG 切分策略：结构、语义与固定窗口](concept/rag-chunking-strategies.md) — 按结构、语义与固定窗口三种切分思路，以及解析质量、chunk 大小重叠与父子块对召回的影响。
+- [RAG 三阶段与离线/在线两段式](concept/rag-pipeline-and-stages.md) — RAG 的离线索引与在线服务两段式流程，以及解析、切分、索引、融合重排、上下文组装与生成各环节的职责和上限关系；补充切分策略与 embedding 选型的入口，以及上下文组装环节的预算分配、位置顺序、压缩与引用锚点。
+- [RAG 四类核心失败与排查顺序](concept/rag-failure-modes-and-triage.md) — RAG 故障可分为召回失败、排序失败、上下文冲突与生成幻觉四类，并需按先检索、再提示、最后模型的顺序定位；多跳与聚合问题另有迭代检索、问题分解或预计算等专门解法。
+- [RAG 与长上下文、微调的取舍](concept/rag-vs-long-context-and-fine-tuning.md) — 长上下文不是 RAG 的替代品，微调改变行为与风格而非可靠事实记忆；知识用检索、格式与语气用微调。
+- [RLHF 的工程复杂度：四模型驻留与超参敏感](concept/rlhf-engineering-complexity.md) — 策略、参考策略、奖励模型与价值模型同时驻留是显存大头，价值模型与策略同规模时显存接近翻倍；学习率、KL 系数、批大小与裁剪范围任一不合适就会出现奖励上升而生成质量下降。GRPO 用组内相对优势替代价值模型，把显存代价换成每个提示整组采样的采样成本，组内奖励同质（全对或全错）时优势全为零，因此需要难度过滤。
+- [RLHF 三阶段分工：SFT、奖励模型与 PPO](concept/rlhf-three-stages.md) — RLHF 把「人更喜欢哪个回答」的相对判断转成标量奖励：SFT 给出初始策略与参考分布，奖励模型用成对偏好数据学打分，PPO 在奖励信号下更新策略并用 KL 惩罚拉住。
+- [RMSNorm：只做均方根缩放的归一化](concept/rmsnorm.md) — RMSNorm 用 y = x / sqrt(mean(x²) + ε) · g 只做均方根缩放，不减均值、不加偏置；收益主要在效率与参数略少，质量层面与 LayerNorm 差别通常很小。
+- [RULER 与 LongBench：任务族与「长度 × 任务」曲面](concept/ruler-long-context-benchmark.md) — RULER 把长上下文评测拆成单针/多针检索、多跳追踪、聚合与长文本问答等任务族并同时改变长度与任务类型；LongBench 一类收集真实长文档任务，更贴近应用但更难控制变量，两者互补。
+- [SFT 数据质量与多样性](concept/sft-data-quality.md) — SFT 数据应质量与多样性优先于数量，包含去重与近重复检测、难度分层、覆盖度清单和风格一致等可操作做法；本页补充指令合成中的主题/动作词/输出格式标签配额、难度分层、长度分布与语言风格控制。
+- [SFT 损失掩码、packing 与多轮样本](concept/sft-loss-masking-and-packing.md) — SFT 只对回答部分计算损失，多轮样本逐轮掩码；packing 提高吞吐但必须隔离样本，截断策略需优先保留答案完整。
+- [SWE-bench 类评测：任务构造、判定与污染争议](concept/swe-bench-evaluation.md) — SWE-bench 从真实仓库 issue 与合并 PR 构造任务、用仓库原有测试按 fail-to-pass 与 pass-to-pass 判定；要点在环境容器化、只看测试不看补丁风格、难度分桶与成本口径，核心争议是训练数据可能包含修复代码导致的污染与分数虚高。
+- [token 计费与长度估算](concept/token-count-estimation.md) — 按 token 而非字符做预算与截断，用对应分词器实测典型输入，原文给出英文与中文的粗略量级参考。
+- [ZeRO 与 FSDP：分片优化器状态、梯度与参数](concept/zero-fsdp.md) — ZeRO 三阶段逐步切分优化器状态、梯度和参数；FSDP 对应 ZeRO-3 思路，按需 all-gather 参数并用 reduce-scatter 归还梯度；补充 70B 模型状态约 1.1 TB 的显存估算。
+
+## Procedure
+
+- [安全对齐落地检查清单：危害分类、红队、数据与评测](procedure/safety-alignment-checklist.md) — 从定义危害分类与处置策略开始，持续红队、构造边界与拒答数据、成对评测并把安全策略写进产品流程的检查清单；补充按危害领域与三档强度分档、人工红队种子加自动化变体扩增、攻击成功率/拒答率/误拒率三件套与模型升级重跑同一红队集。
+- [低精度迁移与精度下降排查检查清单](procedure/low-precision-migration-checklist.md) — 从 FP16/BF16/FP8 迁移时先确认 inf/nan 与缩放策略，再小规模短跑对比 loss 曲线并逐项排查敏感算子。
+- [端侧部署检查清单：先确认必要性，再按内存预算倒推](procedure/on-device-deployment-checklist.md) — 端侧落地流程：先确认场景是否真的需要端侧（只为省成本时云端小模型加缓存往往更简单），再按设备内存预算、模型规模、量化方案、实测的顺序倒推，并以首字延迟、稳定吞吐、峰值内存与发热后降频表现作为验收指标。
+- [多模态模型落地检查清单：分辨率、定位与拒答](procedure/multimodal-deployment-checklist.md) — 面向文档票据、精确数值、长视频与多模态输出的落地检查：优先高分辨率或图块切分模型、先输出定位信息再裁剪二次识别、长视频先切镜头抽关键帧再摘要、区分输入与输出技术栈，并把看不清时明确拒答设计进去。
+- [多智能体拆分落地检查清单](procedure/multi-agent-adoption-checklist.md) — 从单智能体跑通并量化瓶颈开始，确认瓶颈是角色隔离需求后再拆；先做两三个角色的最小拓扑、固定交接格式、设总预算与总时限，并把「谁做了什么、依据是什么」记进轨迹。
+- [分布式训练冒烟检查：保存—恢复与监控](procedure/distributed-training-smoke-test.md) — 先用小规模跑通保存、杀进程、恢复且 loss 连续的链路，再放大规模；补充异步写入、完整状态、分片重映射与定期恢复演练，并把通信时间、显存峰值、MFU、逐对带宽基线、step time 分位数、通信占比与加载等待纳入监控。
+- [分词器选型与上线检查清单](procedure/tokenizer-selection-checklist.md) — 选模型前用自有语料实测 token 数，自建词表按目标场景配比并验证切分，升级分词器视同换模型重跑评测，并把 token 计数做成可观测指标。
+- [工具调用上线检查清单：schema、错误码、信任边界与评测](procedure/tool-calling-production-checklist.md) — 从 3–5 个高频工具起步，打磨工具描述与结构化错误码，处理并行/流式调用和结果截断，按最小权限与人工审批控制注入风险，并分层评测参数、时机、选择与多步组合；补充 MCP Server 接入时的本地先行、工具粒度拆分与供应链检查。
+- [归一化与激活落地检查清单：默认组合、稳定性排查与参数对齐](procedure/normalization-activation-implementation-checklist.md) — 从默认 Pre-LN（或更稳定变体）+ RMSNorm + SwiGLU 起步，训练不稳时按归一化位置、预热、残差缩放排查，并在蒸馏/裁剪与激活对比时对齐参数量与训练 token 数。
+- [过程奖励引入判断与验证检查清单](procedure/process-reward-adoption-checklist.md) — 先用结果奖励加多次采样建立基线，再按瓶颈类型判断是否引入过程奖励，并保留最终答案校验与人工评审相关性验证。
+- [护栏落地检查清单：策略层、分层过滤与红队回归](procedure/guardrails-deployment-checklist.md) — 把护栏做成可配置策略层并记审计日志，按规则与正则、轻量分类器、大模型审核逐层过滤，分侧评测误杀率与漏放率并提供申诉通道，每季度做红队演练与规则更新。
+- [基准选型与分数比较检查清单：看题面、看口径、看版本](procedure/benchmark-selection-checklist.md) — 比较基准分数前依次确认题面是否与任务同构、评测口径是否一致、版本与发布时间关系，并检查污染信号与样本量/置信区间；补充判断竞技场榜单是否可引用的四问：匿名、随机顺序、去重反刷票、误差范围。
+- [技能编写与维护检查清单](procedure/agent-skill-authoring-checklist.md) — 从重复三次以上的任务开始写第一个技能，先写描述与验收标准再补步骤，保持单个技能只做一件事且一屏可读完，并配代表性输入做触发与不触发的回归、统计触发率与成功率、定期清理长期未被触发的技能。
+- [架构层面判断的三个提问](procedure/architecture-selection-questions.md) — 做架构选型判断时依次确认场景是长上下文还是低延迟、算力预算偏训练还是偏推理、团队能维护多复杂的 kernel，再决定注意力变体与稠密/稀疏。
+- [奖励模型上线前验证检查清单](procedure/reward-model-validation-checklist.md) — 在留出偏好集看准确率、人工复评高分输出、核对提示模板与截断长度，并检查校准与长度偏置；补充过程奖励的最终答案兜底与人工评审相关性验证。
+- [结构化输出上线检查清单：schema、校验与引擎支持](procedure/structured-output-production-checklist.md) — 从 schema 宽松度、三层校验、流式与并行工具调用、引擎 schema 支持到回退策略的结构化输出上线检查清单。
+- [拒绝采样微调与 Best-of-N 落地检查清单](procedure/rejection-sampling-finetuning-checklist.md) — 先固定验证器并测其准确率与偏置、再调采样数；保留包含提示、候选、分数与是否保留的采样日志；监控通过率随迭代的变化以判断数据难度；保持训练与推理采样参数一致的检查清单。
+- [量化部署检查清单：路线选择、校准、压测与回退](procedure/quantization-deployment-checklist.md) — 从 W4A16 起步，按精度需求升级到 FP8/W8A8，并覆盖校准集、kernel 支持、TTFT/TPOT 压测与回退路径的检查清单。
+- [模型许可合规检查清单：许可类型、限制、义务与供应链](procedure/model-license-compliance-checklist.md) — 从许可类型与版本、使用限制、义务、部署形态、数据与输出、供应链、地域与行业七个方面审查模型许可，并把审查前置到选型阶段。
+- [内部评测防污染检查清单](procedure/internal-eval-contamination-checklist.md) — 自建评测集控制知悉范围、题库与答案分离、记录题目版本与抽样种子、定期扰动体检、对外只给聚合统计的检查清单。
+- [评测框架落地检查清单：配置、缓存、存储与 CI 分层](procedure/eval-harness-implementation-checklist.md) — 从把模型快照、提示模板、采样参数、判分器、数据集版本与种子写进配置开始，依次检查缓存与重试、逐样本结果存储、成对对比与 CI/离线分层。
+- [前缀缓存与语义缓存上线检查清单](procedure/cache-deployment-checklist.md) — 上线缓存前按前缀缓存四项指标与语义缓存四项指标评估，并检查多租户缓存键、失效策略、计费口径与低风险场景边界。
+- [软件工程 Agent 工程实践检查清单：分支、权限与评审](procedure/swe-agent-engineering-checklist.md) — 把软件工程 Agent 接入真实仓库前的检查清单：分支或独立工作树隔离、一任务一目的的最小改动、改动前快照可回滚、默认只读探查与写操作显式授权、产出按普通 PR 走评审与 CI、保留完整轨迹。
+- [上下文组装检查清单：预算、顺序、压缩与引用](procedure/context-assembly-checklist.md) — 把上下文组装落成可测试纯函数的检查清单：先做窗口预算与硬上限、按位置效应重排证据、按「删掉后答案是否成立」选择压缩方式、冲突证据在组装期排序或显式声明、为每段证据挂锚点并校验引用，稳定后再引入动态策略。
+- [缩放定律预算规划与异常检测](procedure/scaling-law-budget-planning.md) — 用自己的数据配方与训练设置在三四个规模上重拟合缩放曲线，把预测值用于预算规划与 loss 异常检测，并补充 6ND、显存与 MFU 的成本估算口径。
+- [投机解码上线评估与监控检查清单](procedure/speculative-decoding-deployment-checklist.md) — 按任务接受率分布、批大小、P99 延迟、显存与批上限、精度一致性和 KV 回滚逐项评估，并在线监控接受率漂移与开关切换。
+- [推理成本优化顺序：从无损手段到复杂优化](procedure/inference-cost-optimization-order.md) — 按投入产出比排序的成本优化流程：先做提高前缀缓存命中、精简系统提示、控制输出长度、把并发上限调到 SLO 拐点等近无损手段，再上量化，然后看并行与部署形态，最后才考虑投机解码与专家卸载，每步用同一套压测口径验证。
+- [推理服务容量规划与压测检查清单](procedure/inference-capacity-planning-checklist.md) — 从定义 SLO 与指标口径开始，按真实长度分布和开环到达分阶段压测，定位算力/带宽/KV/调度瓶颈，并配置排队上限、分级降级、双重限流与端到端超时的检查清单。
+- [推理引擎选型与上线压测流程](procedure/serving-engine-selection.md) — 按模型支持、硬件、运维、负载形态四项依次判断引擎选型，再用自有流量分布做 A/B 压测并统一指标口径后决策；补充上线前用真实 schema 验证约束解码支持，以及用真实长度分布、开环到达、分阶段与可复现方式压测容量。
+- [训练稳定性监控与回滚流程](procedure/training-stability-rollback.md) — 从压力短跑、监控曲线到按规则回滚检查点并跳过异常数据的处置流程。
+- [要不要上 PPO：RLHF 与 DPO 路线判断](procedure/rlhf-vs-dpo-decision.md) — 按目标能否用成对偏好数据直接表达、团队是否具备稳定的强化学习基础设施、是否需要可验证奖励上的长链条推理优化或在线采样探索，来判断走 DPO 家族还是 PPO/GRPO 这类在线方法；补充答案可程序化判定时走 RLVR + GRPO 的路线判断与其采样成本，以及先用拒绝采样拉起基线的过渡选项。
+- [业务侧自建长上下文评测检查清单](procedure/long-context-eval-design-checklist.md) — 通用基准无法判断能否处理自家合同、代码库或会议记录，需按真实长度分布设计单点抽取/跨段整合/拒答三类题、控制关键段落位置、记录 token 用量与延迟。
+- [业务模型选型流程：任务分解、离线跑分、小流量 A/B 与季度复盘](procedure/model-selection-workflow.md) — 从把需求拆成原子任务并自建五十到两百条测试集开始，离线跑分排掉明显不合适的候选，再做小流量 A/B 与盲评人工评审，用决策矩阵加权选择并上线后按季度复盘；并加入 2 到 4 周 API 与自托管对照实验及供应商解耦退出方案。
+- [预训练代理指标监控与评测成本控制](procedure/pretraining-proxy-evaluation.md) — 固定提示模板、样本子集与解码参数组成评测小抄，按领域记录验证困惑度与小型任务成功率，并用采样、分层频率与排队控制评测算力。
+- [长上下文扩展选型与评估检查清单](procedure/long-context-extension-checklist.md) — 先明确目标上下文长度与训练预算，再在 PI/NTK 缩放与预训练长序列之间选路径，并用检索类任务而非困惑度评估有效长上下文；补充 NIAH 下限检查、RULER 式任务族、位置覆盖与自建业务评测的评估口径，以及有效长度判定。
+- [蒸馏落地检查清单：数据配比、评估与许可](procedure/distillation-implementation-checklist.md) — 落地蒸馏前先确认教师许可，再混入真实任务数据做配比实验，用学生对比教师胜率与任务指标评估，并分别评估量化与蒸馏的损失。
+- [知识库评审与过期清理流程](procedure/knowledge-base-review-and-maintenance.md) — 新页或大改先做事实核查，按最后核对日期把超期页面送入复核队列，冲突并列两种说法并留变更记录，再配合自动化检查与季度删减维持知识库。
+- [指令数据合成检查清单：种子、过滤、去污染与配比](procedure/instruction-data-synthesis-checklist.md) — 从种子指令出发做深度与广度扩展，生成答案后按规则、模型、一致性与人工抽检过滤，再做去污染、多样性控制、小规模试跑与版本化。
+- [自建 Agent 评测设计检查清单](procedure/agent-eval-design-checklist.md) — 从真实工作流挑选二十到五十个任务并按难度分层，写清成功判据、准备作弊检查清单作为否决项、记录完整轨迹、变更后重跑同一批任务做配对比较，并定期轮换评测集；并补充 harness 回归集与环境快照。
+- [A2A 接入与跨域委派检查清单](procedure/a2a-adoption-checklist.md) — 从内部轻量约定卡片、任务状态与产物格式开始，协议层与业务层分离，先只读委派再开放有副作用的技能，给跨域调用设配额与超时，并把对方返回文本当不可信输入。
+- [Agent 规划落地检查清单：计划可见、预算与重规划分支](procedure/agent-planning-checklist.md) — 从把计划打印出来给人看开始，给计划加步数与重规划预算，把重规划与继续执行做成明确分支，并用同一批任务对比不同范式的端到端成功率与总成本。
+- [Agent 记忆落地检查清单：起步形态、来源标注与记忆体检](procedure/agent-memory-implementation-checklist.md) — 从结构化状态加全量日志落盘起步而非先搭向量库，给每条记忆标注来源与时间并随检索结果返回，定期抽样体检过期、自相矛盾与越权，并以检索精度而非存储容量衡量记忆系统价值。
+- [Agent Harness 落地检查清单：循环、终止、权限与回归](procedure/agent-harness-implementation-checklist.md) — 从把循环写对开始，依次检查上下文管理、工具执行、终止上限、最小权限与审批、轨迹记录与固定回归集。
+- [Computer Use 代理落地检查清单](procedure/computer-use-deployment-checklist.md) — 从窄场景与单一应用起步，先打磨元素抽取与等待策略，优先 API 方案，给任务设步数与时间上限，失败保存截图，并把不确定就停下问人写进策略。
+- [DPO 偏好数据体检与 β 扫描检查清单](procedure/dpo-preference-alignment-checklist.md) — 做 DPO 对齐前先检查偏好数据的长度、评分差、去重与位置平衡，再用小模型扫描 β 并用 KL 与回答长度做护栏。
+- [EU AI Act 合规落地检查清单：角色、数据、供应商与制度](procedure/ai-act-compliance-readiness-checklist.md) — 从盘点 AI 用例与判定提供者/部署者角色开始，依次做数据治理、供应商尽调、内部制度与框架映射，并保留日志与事件报告链路。
+- [FlashAttention 引入与升级检查清单](procedure/flash-attention-adoption-checklist.md) — 引入或升级 FlashAttention 一类注意力实现时的检查顺序：先确认负载是否属于长序列、训练与预填充等收益场景，再处理变长序列打包、GQA 与分页缓存的接口配合，最后核对精度格式、头维度、掩码变体与编译耦合等限制。
+- [GraphRAG 落地检查清单：小图起步与领域样板](procedure/graphrag-adoption-checklist.md) — 从只对核心实体建图、实体类型先枚举固定、为节点保留原文锚点、抽取用固定 schema 加校验开始，先做一个领域样板并人工核对抽取准确率，确认查询确实优于向量检索后再铺开全量。
+- [KV Cache 容量规划与监控](procedure/kv-cache-capacity-planning.md) — 按平均长度与峰值长度各算一遍 KV 总量并取峰值做上限，上线后监控 KV 占用比例、前缀命中率与被驱逐块数；补充开启前缀缓存后必须重测容量，并把队列长度与 KV 块使用率作为 KV 容量受限的定位信号。
+- [KV Cache 压缩上线顺序与评测检查清单](procedure/kv-compression-rollout.md) — 按风险从低到高推进 KV 压缩：先前缀缓存、再 8bit KV、然后 4bit KV 与滑动窗口、最后驱逐或低秩，并用固定显存预算下的质量/压缩比/延迟三件套与位置敏感性做真实流量回归。
+- [LLM 评委校准与上线检查清单](procedure/llm-judge-calibration-checklist.md) — 固定评委模型版本与提示模板、成对比较双顺序、报告胜率与平局率、做长度与位置分层分析并定期重跑校准集的检查清单。
+- [MCP Server 接入检查清单：先本地后远程、工具粒度与安全兜底](procedure/mcp-server-adoption-checklist.md) — 接入 MCP Server 的顺序：先用 stdio 在本地跑通再考虑远程部署，远程时明确认证、限流与超时；一个 server 对应一个能力域，工具超过十几个就分组或按需加载；每次调用设超时并只对幂等操作重试，返回体设字节上限并告知截断；最后把 MCP 当集成层而非安全层。
+- [MoE 模型选型与自建训练检查清单](procedure/moe-adoption-checklist.md) — 判断 MoE 是否适合时先看并发规模、显存能否装下总参数、推理框架是否支持专家并行与 all-to-all；自建训练先小规模确认路由不塌缩，选型按容量可行性→成本估算→质量比较的顺序；补充推理侧按专家总参数÷单卡显存判断卸载、按互联带宽与 P99 定批上限、用真实领域混合流量压测并监控丢弃率。
+- [RAG 故障排查流程：检索→提示→模型](procedure/rag-failure-triage.md) — 从打印送给模型的上下文开始，先判断答案是否在检索结果中，再检查提示约束与证据位置，最后才考虑换模型或降低温度，并配合四段快照与失败样本闭环。
+- [RAG 落地检查清单](procedure/rag-implementation-checklist.md) — 从二十到五十条真实问题评测集开始，先保证召回、保留检索不到就明说的兜底，并持续回流失败样本；补充切分与向量化检查入口，以及检索层与生成层分层评测入口。
+- [RAG 评测落地检查清单：分层指标、评测集与离线在线](procedure/rag-eval-implementation-checklist.md) — 从检索层与生成层指标分开建起，按问题类型分层构造评测集并保留无法回答类，离线看相对变化、线上只看少数粗指标，把评测跑进持续集成并抽检 judge。
+- [RAG 切分与向量化落地检查清单](procedure/rag-chunking-embedding-checklist.md) — 从解析质量、切分规则版本化、chunk 元数据到 embedding 小规模召回测试与上线前人工抽检的检查清单。
+- [RLVR 与 GRPO 落地检查清单：验证器、难度分层与监控](procedure/rlvr-grpo-implementation-checklist.md) — 先给判定函数本身写测试用例并小规模核对奖励与人工判断的相关性，再按难度分层保留中等偏难样本、监控组内奖励分布与有效样本比例、平均长度与 KL，并做词面与语义两级去污染与通用能力回归评测。
+- [SFT 训练与评估检查清单](procedure/sft-training-checklist.md) — 先定任务成功率、格式合规率、拒答正确率与通用能力回归四类指标，再做全参微调与 LoRA、一轮与三轮、有无回放的小规模消融，最后才扩数据量。
+- [SSM 与混合架构评估检查清单](procedure/ssm-hybrid-evaluation-checklist.md) — 评估 SSM 或混合架构时，用长文精确检索、顺序敏感任务与多跳引用三类任务检验，并确认推理框架 kernel 支持与真实 batch 下的显存延迟。
+
+## Case
+
+- [预训练 loss spike 排查与恢复案例复盘](case/pretrain-loss-spike-recovery.md) — 训练约三分之一处 loss 上冲不回落，根因为放宽长度过滤的长文档叠加峰值学习率，处置为回滚、跳数据、降峰值学习率、收紧裁剪与数据门禁。
+- [GPU 利用率从九成掉到三成的跨机训练排查案例复盘](case/gpu-utilization-drop-cross-machine.md) — 64 卡跨机预训练任务吞吐降至三分之一，根因为单机网卡降速、张量并行跨机放大延迟敏感小消息与数据预处理 CPU 饱和叠加。
+
+## Overview
+
+- [2026 前沿三轴：推理时计算、Agent 化与效率](overview/frontier-research-agenda-2026.md) — 按能力—成本—可靠性三轴串起 2026 年前沿方向：推理模型把算力搬到推理时，Agent 把输出变成动作序列，效率优化压低单位 token 成本，而可靠性、评测与安全仍是开放问题。
+- [预训练数据流水线总览](overview/pretraining-data-pipeline.md) — 从采集许可到清洗、去重、去污染、配比与退火的阅读主线，串起数据工程的关键取舍；补充合成数据来源与风险、数据重复训练收益递减及重复检测的阅读入口。
+- [SSM 与混合架构阅读主线](overview/ssm-hybrid-architecture.md) — 从 SSM 与注意力的根本取舍出发，串起 Mamba 选择性状态、混合架构动机与评估检查清单的阅读路径。
+- [Transformer 架构总览](overview/transformer-architecture.md) — 从自注意力出发，串起因果解码器、残差流与归一化位置、RMSNorm、门控激活 SwiGLU、位置编码与长上下文外推、现代 LLM 四处改动、规模误区与选型提问的阅读主线。

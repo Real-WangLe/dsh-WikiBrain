@@ -1,0 +1,1123 @@
+{
+  "files": {
+    "raw/01-arch-transformer.md": {
+      "hash": "sha256:fd85356819c12d6c6893fa94643446687e9763b3b86b3f3790335d7ed1d3d45b",
+      "ingestedAt": "2026-12-13T23:33:36+08:00",
+      "runId": "run-fd85356819c1",
+      "pages": [
+        "source/transformer-arch-2017-to-llm",
+        "concept/self-attention",
+        "concept/causal-decoder",
+        "concept/residual-stream-normalization",
+        "concept/modern-llm-recipe",
+        "concept/scaling-misconceptions",
+        "procedure/architecture-selection-questions",
+        "overview/transformer-architecture"
+      ]
+    },
+    "raw/11-pretrain-data-pipeline.md": {
+      "hash": "sha256:cc9d77700ff0cc436f2505fa0b7857b10324544c592a6468edee421cdb44af26",
+      "ingestedAt": "2026-12-13T23:49:10+08:00",
+      "runId": "run-cc9d77700ff0",
+      "pages": [
+        "source/pretrain-data-pipeline",
+        "concept/data-collection-licensing",
+        "concept/text-cleaning-quality-filtering",
+        "concept/dataset-deduplication",
+        "concept/benchmark-decontamination",
+        "concept/data-mixture-and-annealing",
+        "concept/data-pipeline-pitfalls",
+        "overview/pretraining-data-pipeline"
+      ]
+    },
+    "raw/13-pretrain-distributed.md": {
+      "hash": "sha256:0e386f73b28d8c091f4df0c42ebf9330d364956cf8542efd44b79cf74cbadfc5",
+      "ingestedAt": "2026-12-13T23:52:10+08:00",
+      "runId": "run-0e386f73b28d",
+      "pages": [
+        "source/distributed-training-parallelism",
+        "concept/parallelism-strategies",
+        "concept/zero-fsdp",
+        "concept/3d-parallelism-and-communication",
+        "concept/communication-computation-overlap",
+        "concept/distributed-training-failures",
+        "procedure/distributed-training-smoke-test"
+      ]
+    },
+    "raw/15-pretrain-optimizer.md": {
+      "hash": "sha256:2ccaecc47abdf9d6349e8f2695ee8607c3d1978b5bf1ab17aa9792de1f97de1d",
+      "ingestedAt": "2026-12-13T23:54:52+08:00",
+      "runId": "run-2ccaecc47abd",
+      "pages": [
+        "source/pretrain-optimizer",
+        "concept/adamw-optimizer",
+        "concept/learning-rate-schedule",
+        "concept/gradient-clipping",
+        "concept/optimizer-parameter-grouping",
+        "concept/muon-optimizer"
+      ]
+    },
+    "raw/02-arch-attention-variants.md": {
+      "hash": "sha256:6bbfa136359593c1f93ece982eb64436ff81cf83f0a2e6b181072fdd29655418",
+      "ingestedAt": "2026-12-14T09:47:47+08:00",
+      "runId": "run-6bbfa1363595",
+      "pages": [
+        "source/attention-variants",
+        "concept/kv-cache",
+        "concept/attention-variants",
+        "concept/self-attention",
+        "concept/modern-llm-recipe",
+        "procedure/architecture-selection-questions",
+        "overview/transformer-architecture"
+      ]
+    },
+    "raw/03-arch-moe.md": {
+      "hash": "sha256:2480f2e7f9acdf11f772799cbfdf5de881bb0e077552e84f02eeea97e1f4646e",
+      "ingestedAt": "2026-12-14T09:50:02+08:00",
+      "runId": "run-2480f2e7f9ac",
+      "pages": [
+        "source/moe-sparse-activation",
+        "concept/mixture-of-experts",
+        "concept/moe-load-balancing",
+        "concept/moe-expert-parallelism",
+        "procedure/moe-adoption-checklist",
+        "concept/communication-computation-overlap",
+        "concept/distributed-training-failures"
+      ]
+    },
+    "raw/04-arch-dense-vs-sparse.md": {
+      "hash": "sha256:d14dcdd597bc537c3af0187b06aaf9c1abfedb5efd43bd5a350da8d32d0422af",
+      "ingestedAt": "2026-12-14T09:51:50+08:00",
+      "runId": "run-d14dcdd597bc",
+      "pages": [
+        "source/dense-vs-sparse-moe",
+        "concept/dense-vs-sparse-tradeoffs",
+        "concept/mixture-of-experts",
+        "concept/moe-expert-parallelism",
+        "procedure/moe-adoption-checklist"
+      ]
+    },
+    "raw/05-arch-position-encoding.md": {
+      "hash": "sha256:eb916539a4e385a034279ffa9f58780b7f19e246a0216cf43e3c521b099128eb",
+      "ingestedAt": "2026-12-14T09:53:48+08:00",
+      "runId": "run-eb916539a4e3",
+      "pages": [
+        "source/position-encoding",
+        "concept/position-encoding",
+        "concept/long-context-extension",
+        "procedure/long-context-extension-checklist",
+        "concept/modern-llm-recipe",
+        "concept/kv-cache",
+        "overview/transformer-architecture"
+      ]
+    },
+    "raw/07-arch-tokenizer.md": {
+      "hash": "sha256:23364d6eadf9f7ee09f2b24f9807ad4fd1320f3ffde4ac14b5847a72c3347150",
+      "ingestedAt": "2026-12-14T09:57:07+08:00",
+      "runId": "run-23364d6eadf9",
+      "pages": [
+        "source/tokenizer-bpe-multilingual",
+        "concept/byte-level-bpe",
+        "concept/vocabulary-size-tradeoffs",
+        "concept/special-tokens-and-padding",
+        "concept/tokenizer-model-mismatch",
+        "concept/token-count-estimation",
+        "procedure/tokenizer-selection-checklist"
+      ]
+    },
+    "raw/09-arch-kv-cache.md": {
+      "hash": "sha256:fd955adf3670f7a22137c7bb356812c5564e9a2b743e0e47209df651f2737434",
+      "ingestedAt": "2026-12-14T10:02:27+08:00",
+      "runId": "run-fd955adf3670",
+      "pages": [
+        "source/kv-cache-memory-compression-reuse",
+        "concept/kv-cache",
+        "concept/kv-cache-compression",
+        "concept/prefix-caching",
+        "concept/paged-attention",
+        "procedure/kv-cache-capacity-planning",
+        "concept/attention-variants"
+      ]
+    },
+    "raw/12-pretrain-scaling-laws.md": {
+      "hash": "sha256:2ad245fe6096ad09607f60d7ed375212a366741f469620f97ac2b1d688252180",
+      "ingestedAt": "2026-12-14T10:07:17+08:00",
+      "runId": "run-2ad245fe6096",
+      "pages": [
+        "source/pretrain-scaling-laws",
+        "concept/scaling-laws",
+        "concept/compute-optimal-training",
+        "procedure/scaling-law-budget-planning"
+      ]
+    },
+    "raw/14-pretrain-mixed-precision.md": {
+      "hash": "sha256:a37d48902f7eece36d892a90e5b7b9736ddd432b4ac2cc0a881ffd210d984e9b",
+      "ingestedAt": "2026-12-14T10:09:01+08:00",
+      "runId": "run-a37d48902f7e",
+      "pages": [
+        "source/mixed-precision-low-precision-training",
+        "concept/mixed-precision-training",
+        "concept/fp8-training",
+        "procedure/low-precision-migration-checklist"
+      ]
+    },
+    "raw/16-pretrain-stability.md": {
+      "hash": "sha256:9a84da9f055c9a25c964cb675f0095391ecfa013c076ff5c168b0262753ff91e",
+      "ingestedAt": "2026-12-14T10:10:30+08:00",
+      "runId": "run-9a84da9f055c",
+      "pages": [
+        "source/training-stability-loss-spike",
+        "concept/loss-spike-and-training-stability",
+        "procedure/training-stability-rollback",
+        "concept/gradient-clipping",
+        "concept/mixed-precision-training",
+        "concept/learning-rate-schedule"
+      ]
+    },
+    "raw/17-pretrain-synthetic-data.md": {
+      "hash": "sha256:0eda00a8acb1ec69a9eaee8c892741409d26398970f1b0fa842b2555737fe87b",
+      "ingestedAt": "2026-12-14T10:12:20+08:00",
+      "runId": "run-0eda00a8acb1",
+      "pages": [
+        "source/synthetic-data-repetition",
+        "concept/synthetic-data",
+        "concept/model-collapse",
+        "concept/data-repetition",
+        "concept/data-collection-licensing",
+        "concept/dataset-deduplication",
+        "overview/pretraining-data-pipeline"
+      ]
+    },
+    "raw/18-pretrain-token-budget.md": {
+      "hash": "sha256:da43473c4d039437edcf8c2c5dc42ef8fd4f89c318365870b19e80bb2e278475",
+      "ingestedAt": "2026-12-14T10:14:48+08:00",
+      "runId": "run-da43473c4d03",
+      "pages": [
+        "source/token-budget-training-cost",
+        "concept/training-cost-estimation",
+        "procedure/scaling-law-budget-planning",
+        "concept/mixed-precision-training",
+        "concept/zero-fsdp",
+        "concept/distributed-training-failures",
+        "procedure/distributed-training-smoke-test"
+      ]
+    },
+    "raw/19-pretrain-long-context-training.md": {
+      "hash": "sha256:b6cd30832bde28c3f754020f1882a049686e84a064960645ae32605871472eea",
+      "ingestedAt": "2026-12-14T10:16:20+08:00",
+      "runId": "run-b6cd30832bde",
+      "pages": [
+        "source/long-context-pretraining",
+        "concept/long-context-data",
+        "concept/sequence-parallelism",
+        "concept/length-curriculum",
+        "concept/long-context-extension",
+        "procedure/long-context-extension-checklist",
+        "concept/parallelism-strategies"
+      ]
+    },
+    "raw/21-posttrain-sft.md": {
+      "hash": "sha256:801c9a5b35691fe92be1f577254d5d192585f0d5f705b5e61d202c7833fe5bfa",
+      "ingestedAt": "2026-12-14T10:43:45+08:00",
+      "runId": "run-801c9a5b3569",
+      "pages": [
+        "source/posttrain-sft",
+        "concept/supervised-fine-tuning",
+        "concept/sft-data-quality",
+        "concept/sft-loss-masking-and-packing",
+        "concept/catastrophic-forgetting",
+        "procedure/sft-training-checklist"
+      ]
+    },
+    "raw/22-posttrain-rlhf-ppo.md": {
+      "hash": "sha256:32c9af67d43325444d98ccbaa626988891047ca5da009b65fd2223aac032531f",
+      "ingestedAt": "2026-12-14T10:44:47+08:00",
+      "runId": "run-32c9af67d433",
+      "pages": [
+        "source/posttrain-rlhf-ppo",
+        "concept/rlhf-three-stages",
+        "concept/ppo-clipping-and-gae",
+        "concept/kl-penalty-and-reward-hacking",
+        "concept/rlhf-engineering-complexity",
+        "procedure/rlhf-vs-dpo-decision"
+      ]
+    },
+    "raw/23-posttrain-dpo-family.md": {
+      "hash": "sha256:66cfb4f17778754adf46afa3ee66088510dc70891d172143ab93fbb6754d4d09",
+      "ingestedAt": "2026-12-14T10:50:41+08:00",
+      "runId": "run-66cfb4f17778",
+      "pages": [
+        "source/dpo-family",
+        "concept/dpo-family",
+        "procedure/dpo-preference-alignment-checklist",
+        "procedure/rlhf-vs-dpo-decision",
+        "concept/rlhf-three-stages",
+        "concept/kl-penalty-and-reward-hacking",
+        "concept/rlhf-engineering-complexity"
+      ]
+    },
+    "raw/08-arch-long-context.md": {
+      "hash": "sha256:22d18c19b4a25216b16b5e92d5ab4b467fd7b64166fe4eb8f31b94c66d936322",
+      "ingestedAt": "2026-12-14T11:05:31+08:00",
+      "runId": "run-22d18c19b4a2",
+      "pages": [
+        "source/flash-attention-long-context",
+        "concept/flash-attention",
+        "concept/long-context-serving-memory",
+        "concept/effective-context-length",
+        "concept/lost-in-the-middle",
+        "concept/long-context-extension",
+        "procedure/long-context-extension-checklist",
+        "concept/kv-cache"
+      ]
+    },
+    "raw/10-arch-ssm-hybrid.md": {
+      "hash": "sha256:486828c3f0076c2de5be8dbed8871323dc24173c548819e9005e17371660ec1c",
+      "ingestedAt": "2026-12-14T11:23:57+08:00",
+      "runId": "run-486828c3f007",
+      "pages": [
+        "source/ssm-hybrid-architectures",
+        "concept/state-space-models",
+        "concept/mamba-selective-state",
+        "concept/hybrid-ssm-attention-architectures",
+        "procedure/ssm-hybrid-evaluation-checklist",
+        "overview/ssm-hybrid-architecture"
+      ]
+    },
+    "raw/20-pretrain-checkpoint-eval.md": {
+      "hash": "sha256:4a3a473007ae3cb0367c09e988c786d4f6e5568e1cdd9b8800f56bcbf8a65f66",
+      "ingestedAt": "2026-12-14T11:26:27+08:00",
+      "runId": "run-4a3a473007ae",
+      "pages": [
+        "source/pretrain-checkpoint-eval",
+        "procedure/distributed-training-smoke-test",
+        "concept/distributed-training-failures",
+        "concept/midtraining-evaluation-limits",
+        "procedure/pretraining-proxy-evaluation"
+      ]
+    },
+    "raw/25-posttrain-reward-model.md": {
+      "hash": "sha256:deeeefaee0fb5abc921adbdcdda3703574e799337aacac0551ae8850f4c93631",
+      "ingestedAt": "2026-12-14T11:30:09+08:00",
+      "runId": "run-deeeefaee0fb",
+      "pages": [
+        "source/posttrain-reward-model",
+        "concept/reward-model",
+        "procedure/reward-model-validation-checklist",
+        "concept/kl-penalty-and-reward-hacking",
+        "concept/rlhf-three-stages"
+      ]
+    },
+    "raw/26-posttrain-process-reward.md": {
+      "hash": "sha256:c5dc56febc2f9984133a47da8069a19ac75ed4fad575440452054f9aef35dc17",
+      "ingestedAt": "2026-12-14T11:34:06+08:00",
+      "runId": "run-c5dc56febc2f",
+      "pages": [
+        "source/process-vs-outcome-reward",
+        "concept/process-vs-outcome-reward",
+        "procedure/process-reward-adoption-checklist",
+        "concept/reward-model",
+        "procedure/reward-model-validation-checklist",
+        "concept/kl-penalty-and-reward-hacking"
+      ]
+    },
+    "raw/28-posttrain-distillation.md": {
+      "hash": "sha256:74f61f3c2b53327b7278f354ebb5c0bce4aa5817445df30ac715851b4f2be7d2",
+      "ingestedAt": "2026-12-14T11:46:22+08:00",
+      "runId": "run-74f61f3c2b53",
+      "pages": [
+        "source/posttrain-distillation",
+        "concept/knowledge-distillation",
+        "concept/online-distillation",
+        "concept/distillation-capability-transfer",
+        "concept/distillation-licensing",
+        "procedure/distillation-implementation-checklist"
+      ]
+    },
+    "raw/29-posttrain-data-synthesis.md": {
+      "hash": "sha256:b6b86e2e6c0adc263bd2431e35fcda4f4fce464e6063e3fb1ea6bb36a41b28ea",
+      "ingestedAt": "2026-12-14T11:47:43+08:00",
+      "runId": "run-b6b86e2e6c0a",
+      "pages": [
+        "source/instruction-data-synthesis",
+        "concept/synthetic-data",
+        "concept/benchmark-decontamination",
+        "concept/sft-data-quality",
+        "procedure/instruction-data-synthesis-checklist"
+      ]
+    },
+    "raw/30-posttrain-safety-alignment.md": {
+      "hash": "sha256:ed989f9fe655e686b7962dc24425b68b210a9d8b8c452c308f7996a36da5e638",
+      "ingestedAt": "2026-12-14T11:49:05+08:00",
+      "runId": "run-ed989f9fe655",
+      "pages": [
+        "source/posttrain-safety-alignment",
+        "concept/safety-alignment",
+        "concept/over-refusal",
+        "concept/jailbreak-and-prompt-injection",
+        "concept/safety-evaluation-refusal-rates",
+        "procedure/safety-alignment-checklist"
+      ]
+    },
+    "raw/31-infer-serving-engines.md": {
+      "hash": "sha256:52c624055eb5fd7a90eb4c9431a523b27126a44e4dc4152d2e1fc61cb5b57f6b",
+      "ingestedAt": "2026-12-14T11:50:24+08:00",
+      "runId": "run-52c624055eb5",
+      "pages": [
+        "source/inference-serving-engines",
+        "concept/inference-serving-engine-tradeoffs",
+        "concept/continuous-batching",
+        "concept/cuda-graph-and-kernel-fusion",
+        "concept/serving-benchmark-pitfalls",
+        "procedure/serving-engine-selection",
+        "concept/prefix-caching",
+        "concept/paged-attention"
+      ]
+    },
+    "raw/32-infer-paged-attention.md": {
+      "hash": "sha256:007c48cd8a6a7dc6c8426d968ac730efc62bcb72ee6d17538c97870dfdd9dd6f",
+      "ingestedAt": "2026-12-14T11:52:56+08:00",
+      "runId": "run-007c48cd8a6a",
+      "pages": [
+        "source/paged-attention-continuous-batching",
+        "concept/paged-attention",
+        "concept/continuous-batching",
+        "concept/prefix-caching",
+        "concept/kv-cache-compression"
+      ]
+    },
+    "raw/33-infer-speculative-decoding.md": {
+      "hash": "sha256:1a56d36c81d898d5447015d25db94aa3d51be70578a35c17058eb0f41c2b9425",
+      "ingestedAt": "2026-12-14T11:59:00+08:00",
+      "runId": "run-1a56d36c81d8",
+      "pages": [
+        "source/speculative-decoding",
+        "concept/speculative-decoding",
+        "concept/speculative-decoding-rejection-sampling",
+        "concept/speculative-decoding-draft-architectures",
+        "procedure/speculative-decoding-deployment-checklist",
+        "concept/kv-cache",
+        "concept/cuda-graph-and-kernel-fusion"
+      ]
+    },
+    "raw/34-infer-quantization.md": {
+      "hash": "sha256:63b3bc89473644895fdb93f5e17591f764929ed307047aa57c52ad053dee2a50",
+      "ingestedAt": "2026-12-14T12:00:28+08:00",
+      "runId": "run-63b3bc894736",
+      "pages": [
+        "source/inference-quantization",
+        "concept/model-quantization",
+        "concept/quantization-precision-evaluation",
+        "procedure/quantization-deployment-checklist",
+        "concept/kv-cache-compression"
+      ]
+    },
+    "raw/36-infer-moe-serving.md": {
+      "hash": "sha256:ac65c37c8161ddecf27d309ad20645eacea2793dd59cbae1703602a0fd190b04",
+      "ingestedAt": "2026-12-14T12:06:14+08:00",
+      "runId": "run-ac65c37c8161",
+      "pages": [
+        "source/moe-inference-serving",
+        "concept/moe-expert-parallelism",
+        "concept/moe-load-balancing",
+        "procedure/moe-adoption-checklist",
+        "concept/dense-vs-sparse-tradeoffs"
+      ]
+    },
+    "raw/37-infer-structured-output.md": {
+      "hash": "sha256:18cca07436db98e80889d86157638d1eea6547f0960053ac2f141f13d8a0eb03",
+      "ingestedAt": "2026-12-14T12:07:38+08:00",
+      "runId": "run-18cca07436db",
+      "pages": [
+        "source/structured-output-constrained-decoding",
+        "concept/constrained-decoding",
+        "procedure/structured-output-production-checklist",
+        "procedure/serving-engine-selection",
+        "concept/byte-level-bpe",
+        "concept/special-tokens-and-padding"
+      ]
+    },
+    "raw/38-infer-prefix-cache.md": {
+      "hash": "sha256:d9264ab81f43a3fe350b00731da9c7f099a6df762018983155d78e2235cd38b8",
+      "ingestedAt": "2026-12-14T12:09:38+08:00",
+      "runId": "run-d9264ab81f43",
+      "pages": [
+        "source/prefix-cache-semantic-cache",
+        "concept/semantic-cache",
+        "procedure/cache-deployment-checklist",
+        "concept/prefix-caching",
+        "procedure/kv-cache-capacity-planning"
+      ]
+    },
+    "raw/39-infer-capacity-planning.md": {
+      "hash": "sha256:178dc4f4735238dc1c76cf70f63d3e1082e641ec1930b5691cc86816366a85a6",
+      "ingestedAt": "2026-12-14T12:12:01+08:00",
+      "runId": "run-178dc4f47352",
+      "pages": [
+        "source/inference-capacity-planning",
+        "concept/inference-capacity-planning",
+        "procedure/inference-capacity-planning-checklist",
+        "concept/continuous-batching",
+        "procedure/serving-engine-selection",
+        "procedure/kv-cache-capacity-planning",
+        "concept/long-context-serving-memory",
+        "concept/inference-serving-engine-tradeoffs"
+      ]
+    },
+    "raw/40-infer-cost-latency.md": {
+      "hash": "sha256:bbc24620b2c3caa6f0af5e21b33fc3afcf8b65e1edc3d43af3fb513df4ceccac",
+      "ingestedAt": "2026-12-14T12:14:44+08:00",
+      "runId": "run-bbc24620b2c3",
+      "pages": [
+        "source/inference-cost-latency-optimization",
+        "concept/batch-size-economics",
+        "concept/inference-cost-model",
+        "concept/hardware-selection-for-inference",
+        "procedure/inference-cost-optimization-order",
+        "concept/inference-capacity-planning",
+        "concept/parallelism-strategies",
+        "concept/serving-benchmark-pitfalls"
+      ]
+    },
+    "raw/41-eval-benchmarks.md": {
+      "hash": "sha256:3648ce5087d930bd1b40f70ae7dae995cfdb7fefd9bdede46846766ef83e1c21",
+      "ingestedAt": "2026-12-14T12:16:36+08:00",
+      "runId": "run-3648ce5087d9",
+      "pages": [
+        "source/eval-benchmarks",
+        "concept/eval-benchmark-taxonomy",
+        "concept/benchmark-saturation-and-gaming",
+        "concept/benchmark-to-business-mapping",
+        "procedure/benchmark-selection-checklist",
+        "concept/benchmark-decontamination"
+      ]
+    },
+    "raw/42-eval-contamination.md": {
+      "hash": "sha256:1f8b55789fe8219f0d90949da29f77519a8113f34b250cd3e25f7b609e26165e",
+      "ingestedAt": "2026-12-14T12:18:43+08:00",
+      "runId": "run-1f8b55789fe8",
+      "pages": [
+        "source/eval-contamination",
+        "concept/benchmark-decontamination",
+        "procedure/benchmark-selection-checklist",
+        "concept/benchmark-saturation-and-gaming",
+        "procedure/internal-eval-contamination-checklist"
+      ]
+    },
+    "raw/43-eval-llm-as-judge.md": {
+      "hash": "sha256:3490593359e90876c5fe25def1e9e16666f97a5e51789c510bbd0fa716a261c3",
+      "ingestedAt": "2026-12-14T12:20:11+08:00",
+      "runId": "run-3490593359e9",
+      "pages": [
+        "source/llm-as-a-judge",
+        "concept/llm-as-a-judge",
+        "procedure/llm-judge-calibration-checklist"
+      ]
+    },
+    "raw/44-eval-arena-elo.md": {
+      "hash": "sha256:47bb5fc87cc9e063d68c1f5bcb8a27bb22a0186e07d177626a19a91949442651",
+      "ingestedAt": "2026-12-14T12:21:36+08:00",
+      "runId": "run-47bb5fc87cc9",
+      "pages": [
+        "source/eval-arena-elo",
+        "concept/arena-elo-ranking",
+        "concept/arena-preference-biases",
+        "concept/benchmark-to-business-mapping",
+        "procedure/benchmark-selection-checklist",
+        "concept/eval-benchmark-taxonomy"
+      ]
+    },
+    "raw/45-eval-passk-variance.md": {
+      "hash": "sha256:f24786e91d37f6477ac2491f36f3905b3822242617f92ab0b769d4995000e3f1",
+      "ingestedAt": "2026-12-14T12:23:05+08:00",
+      "runId": "run-f24786e91d37",
+      "pages": [
+        "source/eval-passk-variance",
+        "concept/pass-at-k-estimation",
+        "concept/eval-variance-confidence-intervals",
+        "concept/eval-benchmark-taxonomy",
+        "procedure/benchmark-selection-checklist"
+      ]
+    },
+    "raw/46-eval-long-context.md": {
+      "hash": "sha256:6cdab6c0557672c1782ef17b1bd158ee2368f9bed99353e2d679af347a25eb7f",
+      "ingestedAt": "2026-12-14T12:24:31+08:00",
+      "runId": "run-6cdab6c05576",
+      "pages": [
+        "source/eval-long-context",
+        "concept/niah-needle-in-a-haystack",
+        "concept/ruler-long-context-benchmark",
+        "procedure/long-context-eval-design-checklist",
+        "concept/effective-context-length",
+        "concept/lost-in-the-middle",
+        "procedure/long-context-extension-checklist"
+      ]
+    },
+    "raw/47-eval-agentic.md": {
+      "hash": "sha256:d419e6086aa4ee8a845a5558f36f90dc1e42009fedd7b4cd5ae23d41de87e8d8",
+      "ingestedAt": "2026-12-14T12:25:52+08:00",
+      "runId": "run-d419e6086aa4",
+      "pages": [
+        "source/eval-agentic",
+        "concept/agent-evaluation-environment-reproducibility",
+        "concept/agent-evaluation-metrics",
+        "concept/agent-trajectory-evaluation",
+        "concept/agent-benchmark-limitations",
+        "procedure/agent-eval-design-checklist"
+      ]
+    },
+    "raw/49-eval-harness-design.md": {
+      "hash": "sha256:14c7109f84411cbdc3ca0b34a13ad869c6cd6c221b32f2d6efc55f903297edcb",
+      "ingestedAt": "2026-12-14T12:29:44+08:00",
+      "runId": "run-14c7109f8441",
+      "pages": [
+        "source/eval-harness-design",
+        "concept/evaluation-harness-design",
+        "procedure/eval-harness-implementation-checklist",
+        "concept/agent-evaluation-environment-reproducibility",
+        "concept/eval-variance-confidence-intervals"
+      ]
+    },
+    "raw/50-eval-model-selection.md": {
+      "hash": "sha256:caa2f561b80c3980679b27e65c092fd6c2da92ed395a8f5c8b48d8cd3ed5b57d",
+      "ingestedAt": "2026-12-14T12:31:22+08:00",
+      "runId": "run-caa2f561b80c",
+      "pages": [
+        "source/eval-model-selection",
+        "concept/task-decomposition-for-model-selection",
+        "concept/model-selection-dimensions",
+        "concept/vendor-risk-and-version-drift",
+        "procedure/model-selection-workflow"
+      ]
+    },
+    "raw/51-agent-function-calling.md": {
+      "hash": "sha256:48ac50a9ce56220ea6a6b08c65d120f7665c4b8606e303343bd4650dde36712b",
+      "ingestedAt": "2026-12-14T12:33:49+08:00",
+      "runId": "run-48ac50a9ce56",
+      "pages": [
+        "source/agent-function-calling",
+        "concept/function-calling-tool-use",
+        "procedure/tool-calling-production-checklist",
+        "concept/jailbreak-and-prompt-injection",
+        "concept/agent-evaluation-metrics",
+        "procedure/agent-eval-design-checklist"
+      ]
+    },
+    "raw/52-agent-mcp.md": {
+      "hash": "sha256:21715a793bd954707c2f5a7f04c78d94894e50af97a9d0406e2be9d44e659e47",
+      "ingestedAt": "2026-12-14T12:35:22+08:00",
+      "runId": "run-21715a793bd9",
+      "pages": [
+        "source/agent-mcp",
+        "concept/mcp-architecture-and-transports",
+        "concept/mcp-security-boundaries",
+        "procedure/mcp-server-adoption-checklist",
+        "concept/function-calling-tool-use",
+        "procedure/tool-calling-production-checklist"
+      ]
+    },
+    "raw/53-agent-skills.md": {
+      "hash": "sha256:3e27c1e9b488259b1d38e97ae3beb119e120c97c631afb80df36d831fa13a65d",
+      "ingestedAt": "2026-12-14T12:36:29+08:00",
+      "runId": "run-3e27c1e9b488",
+      "pages": [
+        "source/agent-skills",
+        "concept/agent-skills",
+        "concept/progressive-disclosure-context-budget",
+        "procedure/agent-skill-authoring-checklist",
+        "concept/function-calling-tool-use",
+        "concept/jailbreak-and-prompt-injection"
+      ]
+    },
+    "raw/54-agent-harness.md": {
+      "hash": "sha256:4c219ff9c7604037fc7017c0f109a5deb268645989d7dc12d727b91c52c14fac",
+      "ingestedAt": "2026-12-14T12:39:14+08:00",
+      "runId": "run-4c219ff9c760",
+      "pages": [
+        "source/agent-harness",
+        "concept/agent-harness",
+        "concept/agent-context-management",
+        "concept/agent-permissions-and-sandbox",
+        "concept/agent-observability-and-failure-taxonomy",
+        "procedure/agent-harness-implementation-checklist",
+        "concept/agent-trajectory-evaluation",
+        "procedure/agent-eval-design-checklist"
+      ]
+    },
+    "raw/55-agent-planning.md": {
+      "hash": "sha256:804756840790b813af79c09d7c0245c519f5ac242088f28a8246378b5080a1f6",
+      "ingestedAt": "2026-12-14T12:40:36+08:00",
+      "runId": "run-804756840790",
+      "pages": [
+        "source/agent-planning",
+        "concept/agent-planning-paradigms",
+        "concept/task-decomposition-granularity",
+        "concept/agent-failure-recovery",
+        "procedure/agent-planning-checklist",
+        "concept/agent-harness"
+      ]
+    },
+    "raw/56-agent-memory.md": {
+      "hash": "sha256:0abe457aabea229ce3255224991e5fc128cd0f3e155f0af39f03ea64b28d0e3c",
+      "ingestedAt": "2026-12-14T12:42:03+08:00",
+      "runId": "run-0abe457aabea",
+      "pages": [
+        "source/agent-memory",
+        "concept/agent-memory",
+        "concept/agent-memory-privacy-and-scope",
+        "procedure/agent-memory-implementation-checklist",
+        "concept/agent-context-management"
+      ]
+    },
+    "raw/57-agent-computer-use.md": {
+      "hash": "sha256:88ac0c42fcb07436f0ad979fbbc4363303f742ac343b1b5e2b7ba70528b0489b",
+      "ingestedAt": "2026-12-14T12:43:46+08:00",
+      "runId": "run-88ac0c42fcb0",
+      "pages": [
+        "source/agent-computer-use",
+        "concept/computer-use-gui-agent",
+        "concept/gui-element-grounding",
+        "concept/gui-action-space",
+        "concept/gui-agent-reliability",
+        "concept/gui-agent-security",
+        "procedure/computer-use-deployment-checklist"
+      ]
+    },
+    "raw/58-agent-swe.md": {
+      "hash": "sha256:c27d985d6228a07a42c121dafe019da88b6d64e0ae1acc09b731eb929af874ce",
+      "ingestedAt": "2026-12-14T12:44:36+08:00",
+      "runId": "run-c27d985d6228",
+      "pages": [
+        "source/agent-swe",
+        "concept/swe-repository-comprehension",
+        "concept/swe-patch-verification",
+        "concept/swe-bench-evaluation",
+        "procedure/swe-agent-engineering-checklist"
+      ]
+    },
+    "raw/59-agent-multi-agent.md": {
+      "hash": "sha256:d280e42c4ee81e7b7e2830e6cf2d6d4fe29802c3249f64f1eb3f8b354d30ff47",
+      "ingestedAt": "2026-12-14T12:46:07+08:00",
+      "runId": "run-d280e42c4ee8",
+      "pages": [
+        "source/agent-multi-agent",
+        "concept/multi-agent-topologies",
+        "concept/multi-agent-communication",
+        "concept/multi-agent-failure-modes",
+        "concept/multi-agent-vs-single-agent",
+        "procedure/multi-agent-adoption-checklist",
+        "concept/agent-context-management",
+        "concept/agent-observability-and-failure-taxonomy"
+      ]
+    },
+    "raw/60-agent-a2a.md": {
+      "hash": "sha256:f587665dc31b4db252d6877fd7df8e9e6524c1b4a430702814661b2b7355b953",
+      "ingestedAt": "2026-12-14T12:48:11+08:00",
+      "runId": "run-f587665dc31b",
+      "pages": [
+        "source/agent-a2a",
+        "concept/a2a-agent-card-and-task-lifecycle",
+        "concept/a2a-vs-mcp",
+        "concept/a2a-cross-org-governance",
+        "procedure/a2a-adoption-checklist",
+        "concept/multi-agent-communication"
+      ]
+    },
+    "raw/61-rag-basics.md": {
+      "hash": "sha256:2c26943fe18d1a5d7d299fba7f504e244f23c617f35871dc75b7b2424be28ce8",
+      "ingestedAt": "2026-12-14T12:49:53+08:00",
+      "runId": "run-2c26943fe18d",
+      "pages": [
+        "source/rag-basics",
+        "concept/rag-pipeline-and-stages",
+        "concept/rag-fit-boundaries",
+        "concept/rag-common-pitfalls",
+        "concept/rag-vs-long-context-and-fine-tuning",
+        "procedure/rag-implementation-checklist"
+      ]
+    },
+    "raw/62-rag-chunking-embedding.md": {
+      "hash": "sha256:43508b254c4610aa25ed4f6bbe1d7825dac5cc12c0bef8f674055fea41e9fa91",
+      "ingestedAt": "2026-12-14T12:51:44+08:00",
+      "runId": "run-43508b254c46",
+      "pages": [
+        "source/rag-chunking-embedding",
+        "concept/rag-chunking-strategies",
+        "concept/embedding-selection",
+        "concept/embedding-similarity-normalization",
+        "procedure/rag-chunking-embedding-checklist",
+        "concept/rag-pipeline-and-stages",
+        "procedure/rag-implementation-checklist"
+      ]
+    },
+    "raw/63-rag-hybrid-rerank.md": {
+      "hash": "sha256:37f76e0511f09f1d34b6e13bf753d7f2684f01de5b6562fd86bab432fb067d48",
+      "ingestedAt": "2026-12-14T12:53:11+08:00",
+      "runId": "run-37f76e0511f0",
+      "pages": [
+        "source/rag-hybrid-rerank",
+        "concept/hybrid-retrieval-and-fusion",
+        "concept/reranking-cross-encoder",
+        "concept/retrieval-deduplication-and-diversity",
+        "concept/rag-pipeline-and-stages",
+        "procedure/rag-implementation-checklist"
+      ]
+    },
+    "raw/64-rag-graphrag.md": {
+      "hash": "sha256:94f1b7fa44165357d9aa3c731eed6c6614bf5f97182a346a0ff4400b248dae4e",
+      "ingestedAt": "2026-12-14T12:54:40+08:00",
+      "runId": "run-94f1b7fa4416",
+      "pages": [
+        "source/rag-graphrag",
+        "concept/graphrag-knowledge-graph-construction",
+        "concept/graphrag-community-summarization",
+        "concept/graphrag-retrieval-composition",
+        "concept/graphrag-cost-and-fit",
+        "procedure/graphrag-adoption-checklist",
+        "concept/rag-fit-boundaries"
+      ]
+    },
+    "raw/65-rag-context-engineering.md": {
+      "hash": "sha256:908d307d31052c5c833620eeaa4fc45402c0d0e77d9e0acfc3b771085f1cec51",
+      "ingestedAt": "2026-12-14T12:57:23+08:00",
+      "runId": "run-908d307d3105",
+      "pages": [
+        "source/rag-context-engineering",
+        "concept/context-engineering-budget-and-order",
+        "concept/context-compression-tradeoffs",
+        "concept/evidence-conflict-handling",
+        "concept/citation-anchors-and-traceability",
+        "procedure/context-assembly-checklist",
+        "concept/lost-in-the-middle",
+        "concept/rag-pipeline-and-stages"
+      ]
+    },
+    "raw/66-rag-eval.md": {
+      "hash": "sha256:dc51e3f52573494b24adde58a371c5b51be9a86417853c166df98c7775401d78",
+      "ingestedAt": "2026-12-14T12:59:17+08:00",
+      "runId": "run-dc51e3f52573",
+      "pages": [
+        "source/rag-eval",
+        "concept/rag-evaluation-metrics",
+        "procedure/rag-eval-implementation-checklist",
+        "concept/llm-as-a-judge",
+        "procedure/rag-implementation-checklist"
+      ]
+    },
+    "raw/67-rag-failure-modes.md": {
+      "hash": "sha256:46e519d4f56758f6fa61ec63cbff33bc56edfd4d262f97c8b327e882880a3af8",
+      "ingestedAt": "2026-12-14T13:01:26+08:00",
+      "runId": "run-46e519d4f567",
+      "pages": [
+        "source/rag-failure-modes",
+        "concept/rag-failure-modes-and-triage",
+        "procedure/rag-failure-triage",
+        "concept/rag-evaluation-metrics",
+        "concept/rag-fit-boundaries",
+        "concept/evidence-conflict-handling"
+      ]
+    },
+    "raw/69-app-guardrails.md": {
+      "hash": "sha256:6b6e106cc305c47c74c143b6dafa9e461cfe40c92bd46cbd96e7892bc68e0850",
+      "ingestedAt": "2026-12-14T13:05:35+08:00",
+      "runId": "run-6b6e106cc305",
+      "pages": [
+        "source/guardrails-content-moderation",
+        "concept/guardrails-input-output-moderation",
+        "procedure/guardrails-deployment-checklist",
+        "concept/jailbreak-and-prompt-injection",
+        "concept/safety-evaluation-refusal-rates"
+      ]
+    },
+    "raw/71-frontier-open-vs-closed.md": {
+      "hash": "sha256:73fb6f576160d88fcd2246a7ed596efcbe1baaf7ad7223404cab352c693a8a4d",
+      "ingestedAt": "2026-12-14T13:09:44+08:00",
+      "runId": "run-73fb6f576160",
+      "pages": [
+        "source/frontier-open-vs-closed",
+        "concept/open-weights-vs-closed-api",
+        "concept/model-selection-dimensions",
+        "concept/inference-cost-model",
+        "concept/vendor-risk-and-version-drift",
+        "procedure/model-selection-workflow"
+      ]
+    },
+    "raw/72-frontier-multimodal.md": {
+      "hash": "sha256:278d73f6efe95c0aef0c1d4ea096d4b4da2c0c85218d226ccc9778ad56dacf6e",
+      "ingestedAt": "2026-12-14T13:10:49+08:00",
+      "runId": "run-278d73f6efe9",
+      "pages": [
+        "source/frontier-multimodal",
+        "concept/multimodal-architecture-and-fusion",
+        "concept/multimodal-token-budget",
+        "concept/multimodal-evaluation-and-failure-modes",
+        "procedure/multimodal-deployment-checklist"
+      ]
+    },
+    "raw/73-frontier-diffusion-vs-ar.md": {
+      "hash": "sha256:18689f65222c8692ec6461e5fa057f37a40f916ca3ef20d02ecdaad7b2f0218c",
+      "ingestedAt": "2026-12-14T13:12:10+08:00",
+      "runId": "run-18689f65222c",
+      "pages": [
+        "source/frontier-diffusion-vs-ar",
+        "concept/diffusion-vs-autoregressive-generation",
+        "concept/flow-matching-rectified-flow",
+        "concept/unified-multimodal-generation-routes",
+        "concept/generative-media-evaluation-dimensions"
+      ]
+    },
+    "raw/74-frontier-world-models.md": {
+      "hash": "sha256:612fc1d4d15ff1e7787f062b885a8202a0bc4037876fcf1405ebb0dd87bacaf2",
+      "ingestedAt": "2026-12-14T13:13:12+08:00",
+      "runId": "run-612fc1d4d15f",
+      "pages": [
+        "source/frontier-world-models",
+        "concept/world-models",
+        "concept/embodied-ai-perception-decision-control",
+        "concept/vision-language-action-models",
+        "concept/sim-to-real-reality-gap",
+        "concept/world-model-evaluation"
+      ]
+    },
+    "raw/75-frontier-on-device.md": {
+      "hash": "sha256:f7c12eaf58299c6db9192f5e5e5aecb03e8edd09b0520b836543d757a8b814d9",
+      "ingestedAt": "2026-12-14T13:14:50+08:00",
+      "runId": "run-f7c12eaf5829",
+      "pages": [
+        "source/frontier-on-device",
+        "concept/on-device-inference-constraints",
+        "concept/on-device-model-compression-recipe",
+        "concept/on-device-heterogeneous-hardware",
+        "concept/edge-cloud-hybrid-inference",
+        "procedure/on-device-deployment-checklist",
+        "concept/model-quantization",
+        "concept/knowledge-distillation"
+      ]
+    },
+    "raw/76-frontier-licensing.md": {
+      "hash": "sha256:18b90efb41b972f167a32098e5d55fc687f3b792c0da3666a09b50e023f75869",
+      "ingestedAt": "2026-12-14T13:16:10+08:00",
+      "runId": "run-18b90efb41b9",
+      "pages": [
+        "source/frontier-licensing",
+        "concept/model-licensing-and-open-source-definition",
+        "procedure/model-license-compliance-checklist",
+        "concept/open-weights-vs-closed-api"
+      ]
+    },
+    "raw/77-frontier-alignment-oversight.md": {
+      "hash": "sha256:a5da4482dedc2585ee897bfc5ab9e24e80b3b6f308cda6f77a2d4d5514271b55",
+      "ingestedAt": "2026-12-14T13:17:38+08:00",
+      "runId": "run-a5da4482dedc",
+      "pages": [
+        "source/frontier-scalable-oversight",
+        "concept/scalable-oversight",
+        "concept/interpretability-and-behavior-audit",
+        "concept/ai-risk-tiering-and-deployment-gates",
+        "concept/safety-alignment"
+      ]
+    },
+    "raw/78-frontier-regulation.md": {
+      "hash": "sha256:8da3fe3b195ced8e088468c5c98ed95182434c710e0d2991248f072899fb4108",
+      "ingestedAt": "2026-12-14T13:21:15+08:00",
+      "runId": "run-8da3fe3b195c",
+      "pages": [
+        "source/frontier-regulation",
+        "concept/eu-ai-act-risk-tiers",
+        "concept/eu-ai-act-obligations-by-role",
+        "procedure/ai-act-compliance-readiness-checklist",
+        "concept/ai-risk-tiering-and-deployment-gates",
+        "concept/model-licensing-and-open-source-definition",
+        "concept/vendor-risk-and-version-drift",
+        "procedure/model-license-compliance-checklist"
+      ]
+    },
+    "raw/06-arch-normalization-activation.md": {
+      "hash": "sha256:9535c1cf199215283d1db96a8db6b398aa671f74622bd1851084549a080a5723",
+      "ingestedAt": "2026-12-14T13:45:22+08:00",
+      "runId": "run-9535c1cf1992",
+      "pages": [
+        "source/arch-normalization-activation",
+        "concept/rmsnorm",
+        "concept/gated-activations-swiglu",
+        "concept/residual-stream-normalization",
+        "concept/modern-llm-recipe",
+        "procedure/normalization-activation-implementation-checklist",
+        "overview/transformer-architecture"
+      ]
+    },
+    "raw/24-posttrain-rlvr-grpo.md": {
+      "hash": "sha256:13126b502937f2d2c90e79f1fe529505a01e9bc04a12f35968714332dd559506",
+      "ingestedAt": "2026-12-14T13:46:29+08:00",
+      "runId": "run-13126b502937",
+      "pages": [
+        "source/posttrain-rlvr-grpo",
+        "concept/rlvr-verifiable-rewards",
+        "concept/grpo",
+        "concept/kl-penalty-and-reward-hacking",
+        "concept/rlhf-engineering-complexity",
+        "procedure/rlhf-vs-dpo-decision",
+        "procedure/rlvr-grpo-implementation-checklist"
+      ]
+    },
+    "raw/27-posttrain-rejection-sampling.md": {
+      "hash": "sha256:f552f7a6b1c7997a6488f3bf0887680e191d18288a0675c5d6da48067444f233",
+      "ingestedAt": "2026-12-14T13:47:19+08:00",
+      "runId": "run-f552f7a6b1c7",
+      "pages": [
+        "source/posttrain-rejection-sampling",
+        "concept/rejection-sampling-and-best-of-n",
+        "concept/verifier-types-and-selection-bias",
+        "procedure/rejection-sampling-finetuning-checklist",
+        "concept/rlvr-verifiable-rewards",
+        "concept/reward-model",
+        "procedure/rlhf-vs-dpo-decision"
+      ]
+    },
+    "raw/35-infer-kv-compression.md": {
+      "hash": "sha256:6f16f51d171319b32c87389640e54fc5f9077d7c5281b2e058be240ec19520e8",
+      "ingestedAt": "2026-12-14T13:48:09+08:00",
+      "runId": "run-6f16f51d1713",
+      "pages": [
+        "source/infer-kv-compression",
+        "concept/kv-cache-compression",
+        "concept/prefix-caching",
+        "concept/paged-attention",
+        "procedure/kv-compression-rollout"
+      ]
+    },
+    "raw/48-eval-safety.md": {
+      "hash": "sha256:bf26894a4fd5e20990d524e585a33250317f350b649fffde0a65ba62758cb001",
+      "ingestedAt": "2026-12-14T13:49:07+08:00",
+      "runId": "run-bf26894a4fd5",
+      "pages": [
+        "source/eval-safety",
+        "concept/safety-evaluation-refusal-rates",
+        "concept/over-refusal",
+        "concept/safety-alignment",
+        "concept/jailbreak-and-prompt-injection",
+        "procedure/safety-alignment-checklist"
+      ]
+    },
+    "raw/68-app-structured-outputs.md": {
+      "hash": "sha256:826bba8bdca1811ee88ece7dc1ed2808bdc9e44ea74f452f0a465c432d383ca5",
+      "ingestedAt": "2026-12-14T13:50:03+08:00",
+      "runId": "run-826bba8bdca1",
+      "pages": [
+        "source/structured-output-schema",
+        "concept/structured-output-contract",
+        "concept/constrained-decoding",
+        "concept/function-calling-tool-use",
+        "procedure/structured-output-production-checklist"
+      ]
+    },
+    "raw/70-app-observability.md": {
+      "hash": "sha256:c445661c38affc80fa5d8a1151d3be10045b73df3dd2679b5273f42c44306efa",
+      "ingestedAt": "2026-12-14T13:51:49+08:00",
+      "runId": "run-c445661c38af",
+      "pages": [
+        "source/llm-app-observability",
+        "concept/llm-app-tracing",
+        "concept/llm-app-observability-metrics",
+        "concept/llm-app-cost-attribution",
+        "concept/log-privacy-and-retention",
+        "concept/agent-observability-and-failure-taxonomy"
+      ]
+    },
+    "raw/79-frontier-research-agenda.md": {
+      "hash": "sha256:b6a79ae62ec215dc473c3ac5f7f815f74afe6429e8775145176b14a1e41b1555",
+      "ingestedAt": "2026-12-14T13:53:04+08:00",
+      "runId": "run-b6a79ae62ec2",
+      "pages": [
+        "source/frontier-research-agenda-2026",
+        "overview/frontier-research-agenda-2026",
+        "concept/test-time-compute-and-reasoning-models",
+        "concept/long-horizon-agent-tasks",
+        "concept/model-reliability-and-tail-failures",
+        "concept/benchmark-saturation-and-gaming",
+        "concept/model-quantization",
+        "concept/inference-cost-model"
+      ]
+    },
+    "raw/80-frontier-knowledge-curation.md": {
+      "hash": "sha256:5b6a02f822f2ff60374013bdd9cbdd4234639c7f2eda316a6936e40fb5d6f39d",
+      "ingestedAt": "2026-12-14T13:54:07+08:00",
+      "runId": "run-5b6a02f822f2",
+      "pages": [
+        "source/knowledge-base-curation",
+        "concept/knowledge-base-source-tiers",
+        "concept/knowledge-base-freshness-versioning",
+        "concept/knowledge-base-structure-and-dedup",
+        "concept/knowledge-base-sustainable-maintenance",
+        "procedure/knowledge-base-review-and-maintenance"
+      ]
+    },
+    "raw/81-entity-vllm.md": {
+      "hash": "sha256:203787a1d9eb7f729788bedebe8ed678b1410a3a6d29ef7fd4a9340b3975efa3",
+      "ingestedAt": "2026-12-14T14:54:54+08:00",
+      "runId": "run-203787a1d9eb",
+      "pages": [
+        "source/vllm-engine",
+        "entity/vllm",
+        "concept/paged-attention",
+        "concept/continuous-batching",
+        "concept/prefix-caching",
+        "concept/inference-serving-engine-tradeoffs",
+        "procedure/serving-engine-selection"
+      ]
+    },
+    "raw/83-entity-flashattention.md": {
+      "hash": "sha256:bb36a45c0f8c986728f40971e5cab3a84a85d5de6f84cebfd5be69ad68c10fdb",
+      "ingestedAt": "2026-12-14T15:03:01+08:00",
+      "runId": "run-bb36a45c0f8c",
+      "pages": [
+        "source/flashattention-io-aware",
+        "concept/flash-attention",
+        "procedure/flash-attention-adoption-checklist",
+        "concept/paged-attention",
+        "concept/attention-variants",
+        "concept/self-attention"
+      ]
+    },
+    "raw/84-case-pretrain-loss-spike.md": {
+      "hash": "sha256:686706364c2883f5a716120b484dc7c51cad57c6ec60ef532d1017b747219c22",
+      "ingestedAt": "2026-12-14T15:05:57+08:00",
+      "runId": "run-686706364c28",
+      "pages": [
+        "source/pretrain-loss-spike-case",
+        "case/pretrain-loss-spike-recovery",
+        "concept/loss-spike-and-training-stability",
+        "procedure/training-stability-rollback",
+        "concept/data-pipeline-pitfalls",
+        "concept/mixed-precision-training",
+        "concept/gradient-clipping"
+      ]
+    },
+    "raw/86-case-gpu-utilization-drop.md": {
+      "hash": "sha256:925c9248e56b9f23833221e973d5bd17df437ab0b4acf1c5c5d358f155b1d13a",
+      "ingestedAt": "2026-12-14T15:12:17+08:00",
+      "runId": "run-925c9248e56b",
+      "pages": [
+        "source/gpu-utilization-drop-cross-machine",
+        "case/gpu-utilization-drop-cross-machine",
+        "concept/distributed-training-failures",
+        "concept/3d-parallelism-and-communication",
+        "concept/parallelism-strategies",
+        "concept/data-pipeline-pitfalls",
+        "procedure/distributed-training-smoke-test"
+      ]
+    },
+    "raw/87-entity-mcp.md": {
+      "hash": "sha256:4e60d6856b0651efbaf04ef42e76445f62016cd5fb12737fcee66a48bf9b4859",
+      "ingestedAt": "2026-12-14T15:15:48+08:00",
+      "runId": "run-4e60d6856b06",
+      "pages": [
+        "source/agent-mcp",
+        "concept/mcp-architecture-and-transports",
+        "concept/mcp-security-boundaries",
+        "procedure/mcp-server-adoption-checklist",
+        "concept/function-calling-tool-use"
+      ]
+    }
+  }
+}

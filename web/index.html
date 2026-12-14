@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>知识星图 · wiki-brain</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Crect width='20' height='20' rx='4' fill='%23060A10'/%3E%3Cg fill='none' stroke='%2348C9E8' stroke-width='1.4'%3E%3Ccircle cx='10' cy='10' r='2'/%3E%3Ccircle cx='5' cy='5' r='1.2'/%3E%3Ccircle cx='15' cy='6' r='1.2'/%3E%3Ccircle cx='6' cy='15' r='1.2'/%3E%3Cpath d='M6 6l2.7 2.2M14 7l-2.5 1.8M6.6 14.2l2-2'/%3E%3C/g%3E%3C/svg%3E">
+<style>
+  /* 只负责首屏底色，避免白闪；正式样式由 app.js 注入。 */
+  html, body { margin: 0; height: 100%; background: #060A10; }
+</style>
+</head>
+<body>
+<div id="boot" class="boot">正在载入知识星图…</div>
+
+<section id="unauthorized" class="gate" hidden aria-label="需要登录">
+  <div class="gate-card" role="alert">
+    <div class="gate-mark">!</div>
+    <h1>需要先登录 DSH</h1>
+    <p>这个页面由 DSH 提供，浏览器会话里没有登录凭据，所以取不到知识库数据。</p>
+    <p>请从 DSH 侧栏的「知识星图」入口进入；或者先看离线演示。</p>
+    <div class="gate-actions">
+      <a class="btn btn-primary" id="demo-inline" href="?demo=1">打开离线演示（内置演示数据）</a>
+    </div>
+    <p class="gate-hint">离线演示页用内置数据，不需要后端；想自己造数据，就从 DSH 里进入知识星图。</p>
+    <p class="gate-hint">如果已经登录仍看到这一页，请确认 DSH 正在运行，然后刷新。</p>
+  </div>
+</section>
+
+<section id="fatal" class="gate" hidden aria-label="载入失败">
+  <div class="gate-card" role="alert">
+    <div class="gate-mark">!</div>
+    <h1>知识库载入失败</h1>
+    <p id="fatal-msg">未知错误</p>
+    <div class="gate-actions">
+      <button class="btn btn-primary" id="retry" type="button">重试</button>
+      <a class="btn" href="?demo=1">用内置演示数据打开</a>
+    </div>
+    <p class="gate-hint">如果 DSH 里的插件刚启动，稍等几秒再重试。</p>
+  </div>
+</section>
+
+<div id="app" class="app" hidden>
+  <nav class="rail" aria-label="主导航">
+    <button class="rail-btn is-active" data-nav="graph" title="星图" aria-label="星图" aria-pressed="true">
+      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="5" cy="5" r="2"/><circle cx="15" cy="7.5" r="2"/><circle cx="7.5" cy="15" r="2"/><path d="M6.6 6.2l6.8 1M6.3 6.8l1 6.4M13.9 9.3l-5 4.4"/></svg>
+    </button>
+    <button class="rail-btn" data-nav="import" title="资料" aria-label="资料" aria-pressed="false">
+      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h7l3 3v11H5z"/><path d="M12 3v3h3M7.5 10h5M7.5 13h5"/></svg>
+    </button>
+    <button class="rail-btn" data-nav="review" title="待确认" aria-label="待确认" aria-pressed="false">
+      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3.2l7 12.3H3z"/><path d="M10 8v3.6M10 13.6v.1"/></svg>
+      <span class="rail-badge" id="rail-badge" hidden>0</span>
+    </button>
+    <span class="rail-spacer"></span>
+    <button class="rail-btn" data-nav="settings" title="设置" aria-label="设置" aria-pressed="false">
+      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M3 6h9M16 6h1M3 14h1M8 14h9"/><circle cx="14" cy="6" r="2"/><circle cx="6" cy="14" r="2"/></svg>
+    </button>
+    <div class="rail-actions" id="rail-actions" hidden>
+      <button class="rail-btn" id="rail-pop" type="button" title="在浏览器新窗口打开" aria-label="在浏览器新窗口打开">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4h5v5"/><path d="M16 4l-6.5 6.5"/><path d="M15 12v3.5A1.5 1.5 0 0 1 13.5 17h-9A1.5 1.5 0 0 1 3 15.5v-9A1.5 1.5 0 0 1 4.5 5H8"/></svg>
+      </button>
+      <button class="rail-btn" id="rail-close" type="button" title="关闭知识星图" aria-label="关闭知识星图">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M5 5l10 10M15 5L5 15"/></svg>
+      </button>
+    </div>
+  </nav>
+
+  <main class="stage">
+    <div id="graph" class="graph" role="application" tabindex="0"
+         aria-label="知识星图：节点是知识页，连线是页面之间的引用。方向键遍历节点，Enter 打开详情。"
+         aria-describedby="graph-help" aria-owns="a11y-node-list">
+      <div id="graph-mount" class="graph-mount"></div>
+      <ul id="a11y-node-list" class="sr-only" aria-label="知识页列表"></ul>
+    </div>
+    <p id="graph-help" class="sr-only">焦点在星图上时，用方向键在知识页之间移动，按 Enter 打开详情，Esc 关闭。也可以按 Tab 进入知识页列表逐项浏览。</p>
+    <p id="graph-status" class="sr-only" role="status" aria-live="polite"></p>
+    <div id="labels" class="labels" aria-hidden="true"></div>
+
+    <header class="hud">
+      <div class="hud-brand">
+        <span class="hud-mark" aria-hidden="true">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="10" cy="10" r="2.2"/><circle cx="4" cy="5" r="1.3"/><circle cx="16" cy="6" r="1.3"/><circle cx="5" cy="15.5" r="1.3"/><circle cx="15.5" cy="15" r="1.3"/><path d="M5 6l3.6 2.8M15 7l-3.3 2M5.8 14.6l2.6-2.4M14.4 14.2l-2.6-2.2"/></svg>
+        </span>
+        <div>
+          <div class="hud-title">知识星图</div>
+          <div class="hud-sub" id="kb-title">正在载入…</div>
+        </div>
+      </div>
+      <div class="hud-search">
+        <svg class="s-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg>
+        <input id="search" type="search" placeholder="搜索页面、名称或编号…" aria-label="搜索知识页" autocomplete="off"
+               role="combobox" aria-expanded="false" aria-controls="search-hits" aria-autocomplete="list">
+        <div id="search-hits" class="search-hits" role="listbox" aria-label="搜索结果" hidden></div>
+      </div>
+      <dl class="hud-stats" id="hud-stats" aria-label="知识库统计"></dl>
+    </header>
+
+    <div id="notices" class="notices" role="status" aria-live="polite"></div>
+
+    <aside id="detail-drawer" class="drawer" hidden aria-label="页面详情" tabindex="-1">
+      <div id="detail-body"></div>
+      <footer class="drawer-foot">
+        <!-- B2：页面操作按钮（复核 / 退役 / 删除 / 回滚）挂到这里 -->
+        <div id="page-actions" class="page-actions"></div>
+      </footer>
+    </aside>
+
+    <!-- B2a：底部红色提示条点击后弹出的矛盾对比卡片 -->
+    <div id="conflict-card" class="conflict-card" hidden role="dialog" aria-label="矛盾对比"></div>
+
+    <!-- 调色盘：配色微调浮层（工具栏「调色盘」按钮开关，内容由 palette-lab.js 生成） -->
+    <aside id="palette-lab" class="palette-lab" hidden role="dialog" aria-modal="false"
+           aria-label="调色盘：微调当前配色的 8 个颜色"></aside>
+
+    <div id="side-panel" class="side-panel" hidden aria-label="侧栏面板">
+      <header class="side-head">
+        <h2 id="side-title">资料</h2>
+        <button class="icon-btn" id="side-close" type="button" aria-label="关闭面板">×</button>
+      </header>
+      <div class="side-body">
+        <section id="panel-import" class="side-section" hidden>
+          <p class="panel-hint" id="import-hint">
+            导入的文件会复制到本知识库的 <code id="import-raw-path">raw/</code> 目录。
+            <strong>预览</strong>会先用模型把每份资料整理成多个互链的知识页（只算不写），
+            确认后<strong>写入</strong>才会真正落盘。
+          </p>
+          <div id="import-mount" class="side-mount"></div>
+        </section>
+        <section id="panel-review" class="side-section" hidden>
+          <p class="panel-hint" id="review-hint">
+            这里列出需要你确认的页面：还没复核的、内容已过期的、正文被改过的，以及页面之间说法矛盾的。
+            点一行读正文，确认没问题就点「已复核」。
+          </p>
+          <div id="review-mount" class="side-mount"></div>
+        </section>
+        <section id="panel-settings" class="side-section" hidden>
+          <h3>设置</h3>
+          <p>知识库、模型、运行状态与维护。</p>
+          <div id="settings-mount" class="side-mount"></div>
+        </section>
+      </div>
+    </div>
+
+    <!-- 资料 / 待确认共用的「文档内容」面板：紧贴左侧栏右边，盖在星图上 -->
+    <aside id="doc-viewer" class="doc-viewer" hidden aria-label="文档内容"></aside>
+
+    <footer class="dock">
+      <div class="legend" id="legend" role="group" aria-label="按页面类型筛选"></div>
+      <div class="tools" role="group" aria-label="视图控制">
+        <button class="tool" type="button" data-act="rotate" aria-pressed="true">自转</button>
+        <button class="tool" type="button" data-act="reset">复位</button>
+        <span class="seg" role="group" aria-label="维度">
+          <button class="tool" type="button" data-dim="3" aria-pressed="true">3D</button>
+          <button class="tool" type="button" data-dim="2" aria-pressed="false">2D</button>
+        </span>
+        <button class="tool" type="button" data-act="labels" aria-pressed="true">标签</button>
+        <span class="palette-wrap">
+          <button class="tool tool-palette" type="button" data-act="palette" data-palette="a"
+                  aria-haspopup="menu" aria-expanded="false" aria-controls="palette-menu"
+                  aria-label="切换配色方案（当前：配色 A）" title="切换配色方案（当前：配色 A）">
+            <svg class="tool-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true">
+              <circle cx="8" cy="8" r="5.3"/>
+              <path d="M8 2.7a5.3 5.3 0 0 1 0 10.6z" fill="currentColor" stroke="none"/>
+            </svg>
+            <span class="tool-palette-label">配色 A</span>
+          </button>
+        </span>
+        <button class="tool tool-palette-lab" type="button" data-act="palette-lab" aria-expanded="false"
+                aria-controls="palette-lab" aria-label="调色盘：微调当前配色的 8 个颜色"
+                title="调色盘（微调当前配色的 8 个颜色）">
+          <svg class="tool-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true">
+            <path d="M2.4 5.4h11.2M2.4 10.6h11.2"/>
+            <circle cx="6.1" cy="5.4" r="1.7" fill="currentColor" stroke="none"/>
+            <circle cx="10.3" cy="10.6" r="1.7" fill="currentColor" stroke="none"/>
+          </svg>
+          <span class="tool-lab-label">调色盘</span>
+        </button>
+      </div>
+      <button class="alert" type="button" id="dock-alert" hidden><span class="lamp lamp-red"></span><span class="alert-text" id="alert-text"></span></button>
+    </footer>
+
+    <!-- 配色方案上拉菜单：内容由 shell.js 按方案表渲染（内置 A/B/C + 自建）。
+         放在 .dock 外面（dock 自带 z-index 会形成层叠上下文，菜单放里面会被 toast 盖住），
+         位置由 shell.js 按配色按钮的 rect 每次打开时算。 -->
+    <div id="palette-menu" class="palette-menu" role="menu" aria-label="配色方案" hidden>
+      <button class="menu-new" type="button" data-palette-new role="menuitem">＋ 新建配色方案</button>
+      <div class="menu-list" id="palette-menu-list" role="none"></div>
+    </div>
+  </main>
+
+  <aside id="ask-panel" class="ai" aria-label="AI 问答">
+    <button class="ai-expand" id="ask-expand" type="button" aria-label="展开 AI 会话" title="展开 AI 会话" aria-expanded="false">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>
+    </button>
+    <header class="ai-head">
+      <div>
+        <div class="ai-title">AI 问答</div>
+        <div class="ai-sub">只根据知识库回答，并标出依据</div>
+      </div>
+      <div class="ai-head-side">
+        <button class="icon-btn ai-history" id="ask-history" type="button" aria-label="历史会话" aria-haspopup="true" aria-expanded="false" title="历史会话">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7v5l3 2"/><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1"/><path d="M3 5.5V11h5.5"/></svg>
+        </button>
+        <button class="icon-btn ai-new" id="ask-new" type="button" aria-label="新建会话" title="新建会话">新建会话</button>
+        <button class="icon-btn ai-collapse" id="ask-collapse" type="button" aria-label="收起 AI 会话" aria-expanded="true" title="收起会话">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+        </button>
+      </div>
+    </header>
+    <div id="ask-sessions" class="ai-sessions" role="dialog" aria-label="历史会话" hidden></div>
+    <div id="ask-log" class="ai-log" role="log" aria-live="polite" aria-label="问答记录"></div>
+    <div id="ask-focus" class="ask-focus" hidden>
+      <label>
+        <input type="checkbox" id="ask-focus-toggle">
+        仅依据当前页提问：<span id="ask-focus-title"></span>
+      </label>
+    </div>
+    <form id="ask-form" class="ai-input" aria-label="提问">
+      <textarea id="ask-input" rows="1" placeholder="针对这个知识库提问…（Enter 发送）"
+                aria-label="问题" autocomplete="off"></textarea>
+      <button type="submit" id="ask-send">提问</button>
+    </form>
+  </aside>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

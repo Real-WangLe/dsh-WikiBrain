@@ -1,0 +1,85 @@
+/* styles-admin.css —— 增量样式（本轮归属见 task 说明；在 styles.css 之后注入，可覆盖旧规则）。
+ *
+ * 只放「设置 · 知识库」与「创建知识库引导页」的改动：
+ *   1. 知识库行 = 切换按钮 + 删除按钮（按钮不能嵌按钮，所以外层套了 .kb-row）；
+ *   2. 删除确认对话框（<dialog>，物理删除警告 + 手打库名）；
+ *   3. 新建知识库表单的按钮靠右；
+ *   4. 引导页顶部三行文案（标题 / 副标题 / 流程）。
+ */
+
+/* ── 知识库行与删除入口 ── */
+.kb-row { display: flex; align-items: stretch; gap: 6px; }
+.kb-row .kb-item { flex: 1 1 auto; min-width: 0; }
+.kb-del {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--bg);
+  color: var(--faint);
+  font: inherit;
+  font-size: 11.5px;
+  cursor: pointer;
+  transition: color .15s ease, border-color .15s ease, background .15s ease;
+}
+.kb-del:hover { color: var(--bad); border-color: rgba(240, 80, 95, .45); background: rgba(240, 80, 95, .08); }
+.kb-del:focus-visible { outline: 2px solid rgba(72, 201, 232, .55); outline-offset: 1px; }
+
+/* 新建表单里的动作靠右（「创建并切换」） */
+.settings-actions-end { justify-content: flex-end; }
+
+/* ── 删除确认对话框 ── */
+.kb-del-dialog {
+  width: min(430px, calc(100vw - 32px));
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: rgba(11, 17, 25, .985);
+  color: var(--text);
+  box-shadow: 0 26px 90px rgba(0, 0, 0, .62);
+}
+.kb-del-dialog::backdrop { background: rgba(3, 7, 12, .66); backdrop-filter: blur(2px); }
+.kb-del-form { display: flex; flex-direction: column; gap: 11px; padding: 18px 20px 16px; }
+.kb-del-title { margin: 0; font-size: 15px; letter-spacing: .01em; }
+.kb-del-lead { margin: 0; font-size: 13px; line-height: 1.6; color: var(--soft); }
+.kb-del-name {
+  font: 12px/1.5 var(--mono);
+  color: var(--text);
+  background: var(--panel-2);
+  border: 1px solid var(--line-soft);
+  border-radius: 6px;
+  padding: 1px 6px;
+  overflow-wrap: anywhere;
+}
+.kb-del-warn {
+  margin: 0;
+  padding: 8px 10px;
+  border: 1px solid rgba(240, 80, 95, .34);
+  border-radius: 8px;
+  background: rgba(240, 80, 95, .08);
+  color: #FCA5A5;
+  font-size: 12px;
+  line-height: 1.55;
+}
+.kb-del-input { height: 34px; font-family: var(--mono); font-size: 12.5px; }
+.kb-del-error { margin: 0; font-size: 11.5px; color: var(--bad); }
+.kb-del-actions { justify-content: flex-end; gap: 8px; margin-top: 2px; }
+.kb-del-confirm:disabled { opacity: .42; cursor: default; }
+
+/* ── 引导页：标题 / 副标题 / 流程一行 ── */
+.onboard .onboard-sub { margin: 0 0 8px; }
+.onboard-flow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 18px;
+  padding: 0;
+  list-style: none;
+  font-size: 11.5px;
+  color: var(--faint);
+}
+.onboard-flow li { display: flex; align-items: center; gap: 6px; }
+.onboard-flow li + li::before { content: '➡'; margin-right: 2px; font-size: 10px; color: var(--line); }

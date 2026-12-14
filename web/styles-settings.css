@@ -1,0 +1,114 @@
+/* styles-settings.css —— 「设置 · 图谱布局（类型吸附系数）」的增量样式。
+ *
+ * 归属：任务「设置加类型吸附系数滑杆」。本文件由 `web/src/settings.js` 自己 import 并注入
+ * （`main.js` 的样式清单不在本批改动范围），所以规则只影响设置面板内部，不改动全局变量。
+ *
+ * DOM 契约（给 e2e）：
+ *   section[data-block="layout"]#settings-layout
+ *     └ .settings-cohesion-row
+ *         ├ label.settings-cohesion-label[for="settings-cohesion"]
+ *         ├ input#settings-cohesion[type=range][data-act="cohesion"][min=0][max=4][step=0.5]
+ *         └ span#settings-cohesion-value.settings-cohesion-value[data-act="cohesion-value"]
+ *     ├ p#settings-cohesion-hint.settings-cohesion-hint[data-act="cohesion-hint"]
+ *     └ p.settings-cohesion-status[data-act="cohesion-status"][data-state=idle|busy|error]
+ */
+
+.settings-cohesion-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.settings-cohesion-label {
+  flex: none;
+  font-size: 11.5px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+/* 滑杆：轨道用 --line，已选段用 --accent（与面板里其它强调色一致）。 */
+.settings-range {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 18px;
+  margin: 0;
+  appearance: none;
+  -webkit-appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+.settings-range:focus-visible {
+  outline: 2px solid rgba(72, 201, 232, 0.55);
+  outline-offset: 3px;
+  border-radius: 999px;
+}
+.settings-range:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.settings-range::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(to right, var(--accent) 0 var(--cohesion-fill, 37.5%), var(--line) var(--cohesion-fill, 37.5%) 100%);
+}
+.settings-range::-moz-range-track {
+  height: 4px;
+  border-radius: 999px;
+  background: var(--line);
+}
+.settings-range::-moz-range-progress {
+  height: 4px;
+  border-radius: 999px;
+  background: var(--accent);
+}
+.settings-range::-webkit-slider-thumb {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 14px;
+  height: 14px;
+  margin-top: -5px;
+  border-radius: 50%;
+  border: 2px solid var(--panel);
+  background: var(--accent);
+  box-shadow: 0 0 0 1px rgba(72, 201, 232, 0.55), 0 0 10px rgba(72, 201, 232, 0.35);
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+.settings-range:hover::-webkit-slider-thumb,
+.settings-range:focus-visible::-webkit-slider-thumb {
+  transform: scale(1.12);
+  box-shadow: 0 0 0 1px rgba(72, 201, 232, 0.8), 0 0 14px rgba(72, 201, 232, 0.5);
+}
+.settings-range::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid var(--panel);
+  background: var(--accent);
+}
+
+.settings-cohesion-value {
+  flex: none;
+  min-width: 26px;
+  text-align: right;
+  font: 12px/1 var(--mono);
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.settings-cohesion-hint {
+  margin-top: 2px;
+}
+
+.settings-cohesion-status {
+  margin: 0;
+  min-height: 15px;
+  font-size: 11.5px;
+  line-height: 1.45;
+}
+.settings-cohesion-status[data-state='busy'] {
+  color: var(--accent);
+}
+.settings-cohesion-status.is-warn,
+.settings-cohesion-status[data-state='error'] {
+  color: var(--bad);
+}

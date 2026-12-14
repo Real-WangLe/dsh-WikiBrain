@@ -1,0 +1,90 @@
+{
+  "name": "@dsh-external/wiki-brain",
+  "version": "0.1.0",
+  "description": "DSH 插件：把资料编译成互链、可审计的 Markdown 知识库（LLM Wiki / OKF），带知识星图与带引用问答",
+  "private": false,
+  "type": "module",
+  "main": "./lib/index.js",
+  "icon": "./icon.svg",
+  "exports": {
+    ".": "./lib/index.js",
+    "./client": "./lib/client.js",
+    "./icon": "./icon.svg",
+    "./locale/*.json": "./locale/*.json",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "cordis.patch.yml",
+    "icon.svg",
+    "assets",
+    "lib",
+    "locale",
+    "web",
+    "README.md",
+    "README-EN.md",
+    "LICENSE",
+    "THIRD-PARTY-NOTICES.md"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.13",
+    "dsh": ">=0.2.1-rc.5 <0.3.0"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-layout",
+        "@deepseek-ai/dsh-client-ui-workspace"
+      ]
+    }
+  },
+  "scripts": {
+    "build:web": "node scripts/build-web.mjs",
+    "test": "node --test --no-warnings test/*.test.js",
+    "test:coverage": "node --test --no-warnings --experimental-test-coverage --test-coverage-lines=90 test/*.test.js",
+    "e2e": "node --no-warnings test/e2e/run.mjs",
+    "eval": "node --no-warnings evals/run.mjs",
+    "test:evals": "node --test --no-warnings evals/mock-llm.test.mjs"
+  },
+  "dependencies": {
+    "d3-force-3d": "3.0.8",
+    "mammoth": "1.13.1",
+    "pdfjs-dist": "6.5.438",
+    "turndown": "7.2.5",
+    "turndown-plugin-gfm": "1.0.2",
+    "xlsx": "0.18.5",
+    "yaml": "2.9.1"
+  },
+  "devDependencies": {
+    "3d-force-graph": "1.80.3",
+    "docx": "^9.5.1",
+    "dompurify": "3.5.1",
+    "esbuild": "0.28.2",
+    "marked": "18.4.1",
+    "pdf-lib": "^1.17.1",
+    "puppeteer-core": "26.0.0",
+    "three": "0.187.0"
+  },
+  "author": "wiki-brain contributors",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Real-WangLe/dsh-WikiBrain.git"
+  },
+  "homepage": "https://github.com/Real-WangLe/dsh-WikiBrain#readme",
+  "bugs": {
+    "url": "https://github.com/Real-WangLe/dsh-WikiBrain/issues"
+  },
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "wiki",
+    "knowledge-base",
+    "okf",
+    "llm-wiki",
+    "markdown"
+  ]
+}

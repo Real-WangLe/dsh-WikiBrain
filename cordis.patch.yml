@@ -1,0 +1,27 @@
+# wiki-brain bundle patch —— 把本插件的 loader 行插入 profile 名册。
+#
+# 文件由宿主按 `package.json` 的 `dsh.bundle.patch` 读取，
+# 内容是一个 **顶层 YAML 数组**，每项是一条 Loader patch 条目
+# （`insert` / `{ id, config }` 覆盖 / `{ id, disabled }` 启停）。
+#
+# 行字段约定：
+#   id   —— loader entry 的 id，必须全局唯一；用户层 cordis.patch.yml
+#           按它写 { id, disabled } 做「实时启停」。
+#   name —— 必须是**完整包名（含 scope）**：新版插件管理器的 addressable
+#           判定要求 candidate.name === entry.moduleName，写短名会让本插件
+#           在插件管理页被判定为不可启停。
+#
+# config.root 用 Loader 的 !!js 表达式：宿主在根上下文提供 dshHomePath，
+# 所以 `!!js dshHomePath('wiki-brain')` 在 config 里可求值。
+# `root` 下每个含 index.md 的子目录是一个知识库（设计文档 §4.5）。
+- insert:
+    - id: wiki-brain
+      name: '@dsh-external/wiki-brain'
+      config:
+        root: !!js dshHomePath('wiki-brain')
+        askMaxTokens: 3200
+        ingestMaxTokens: 6000
+        askTimeoutMs: 120000
+        ingestTimeoutMs: 300000
+        concurrency: 3
+        git: false
