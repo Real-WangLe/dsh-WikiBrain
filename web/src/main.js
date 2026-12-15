@@ -1286,6 +1286,9 @@ const wikiBrain = {
   get graphView() {
     return graphView;
   },
+  get layout() {
+    return shell.layout;
+  },
   openConflictCard,
   closeConflictCard,
   highlightConflicts,

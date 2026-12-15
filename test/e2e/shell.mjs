@@ -1080,6 +1080,220 @@ async function flowReducedMotion(ctx) {
   assertNoConsoleErrors(errors);
 }
 
+// ───────────────────────── ⑪ 左右栏宽度可拖动 / 持久化 / 复位 ─────────────────────────
+
+async function flowLayoutResize(ctx) {
+  const { page, errors } = await ctx.open();
+  await waitReady(page);
+  await page.evaluate(() => {
+    try {
+      localStorage.removeItem('wiki-brain:layout');
+    } catch {
+      /* ignore */
+    }
+  });
+  await page.reload({ waitUntil: 'domcontentloaded', timeout: 30000 });
+  await waitReady(page);
+
+  // 关掉自转，拖动过程中相机应完全不动（OrbitControls 没被抢到事件）。
+  if (await page.$eval('[data-act="rotate"]', (button) => button.getAttribute('aria-pressed') === 'true')) {
+    await page.click('[data-act="rotate"]');
+    await delay(350);
+  }
+  const camera = () =>
+    page.evaluate(() => {
+      const view = wikiBrain.graphView;
+      const camera = view.camera();
+      const target = view.graph?.controls?.()?.target;
+      return {
+        x: camera.position.x,
+        y: camera.position.y,
+        z: camera.position.z,
+        tx: target?.x ?? 0,
+        ty: target?.y ?? 0,
+        tz: target?.z ?? 0,
+      };
+    });
+  const cameraBefore = await camera();
+
+  const initial = await page.evaluate(() => {
+    const rail = document.getElementById('resize-rail');
+    const ai = document.getElementById('resize-ai');
+    return {
+      rail: wikiBrain.layout.rail,
+      ai: wikiBrain.layout.ai,
+      railRole: rail?.getAttribute('role'),
+      railOrientation: rail?.getAttribute('aria-orientation'),
+      aiRole: ai?.getAttribute('role'),
+      aiOrientation: ai?.getAttribute('aria-orientation'),
+      railTabindex: rail?.getAttribute('tabindex'),
+      aiTabindex: ai?.getAttribute('tabindex'),
+      aiVisible: Boolean(ai && ai.getBoundingClientRect().width > 0),
+    };
+  });
+  assert(initial.aiVisible && initial.railRole === 'separator' && initial.aiRole === 'separator', '缺少左右栏拖拽把手');
+  assertEqual(initial.railOrientation, 'vertical', '左栏把手 aria-orientation 不对');
+  assertEqual(initial.aiOrientation, 'vertical', '右栏把手 aria-orientation 不对');
+  assertEqual(initial.railTabindex, '0', '左栏把手不能键盘聚焦');
+  assertEqual(initial.aiTabindex, '0', '右栏把手不能键盘聚焦');
+
+  const boxOf = (selector) =>
+    page.$eval(selector, (node) => {
+      const rect = node.getBoundingClientRect();
+      return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+    });
+  const doubleClickAt = async (point) => {
+    await page.mouse.move(point.x, point.y);
+    await page.mouse.down({ clickCount: 1 });
+    await page.mouse.up({ clickCount: 1 });
+    await page.mouse.down({ clickCount: 2 });
+    await page.mouse.up({ clickCount: 2 });
+  };
+
+  // 拖动左栏把手：+32px，拖动期间星图 pointer-events 必须被禁用。
+  const railHandle = await boxOf('#resize-rail');
+  await page.mouse.move(railHandle.x, railHandle.y);
+  await page.mouse.down();
+  await page.mouse.move(railHandle.x + 16, railHandle.y, { steps: 3 });
+  const midDrag = await page.evaluate(() => ({
+    resizing: document.body.classList.contains('is-resizing'),
+    graphPointerEvents: getComputedStyle(document.getElementById('graph')).pointerEvents,
+    dragging: wikiBrain.layout.dragging,
+  }));
+  assertEqual(midDrag.resizing, true, '拖动期间没有进入 is-resizing 状态');
+  assertEqual(midDrag.graphPointerEvents, 'none', '拖动期间星图仍能接收 pointer 事件');
+  assertEqual(midDrag.dragging, 'rail', '拖动状态没有记录左栏');
+  await page.mouse.move(railHandle.x + 32, railHandle.y, { steps: 3 });
+  await delay(100);
+  await page.mouse.up();
+  await delay(120);
+  const afterRail = await page.evaluate(() => ({
+    rail: wikiBrain.layout.rail,
+    stored: wikiBrain.layout.stored.rail,
+    storedRaw: localStorage.getItem('wiki-brain:layout'),
+    resizing: document.body.classList.contains('is-resizing'),
+  }));
+  assert(afterRail.rail >= initial.rail + 30, `左栏拖动没有变宽：${initial.rail} → ${afterRail.rail}`);
+  assertEqual(afterRail.stored, afterRail.rail, '左栏宽度没有写入内存布局状态');
+  assert(afterRail.storedRaw && afterRail.storedRaw.includes('"rail"'), '左栏宽度没有持久化到 localStorage');
+  assertEqual(afterRail.resizing, false, '松手后仍停在 is-resizing 状态');
+
+  // 拖动右栏把手：向左 80px，AI 面板变宽。
+  const aiHandle = await boxOf('#resize-ai');
+  const aiStart = await page.evaluate(() => wikiBrain.layout.ai);
+  await page.mouse.move(aiHandle.x, aiHandle.y);
+  await page.mouse.down();
+  await page.mouse.move(aiHandle.x - 40, aiHandle.y, { steps: 3 });
+  await page.mouse.move(aiHandle.x - 80, aiHandle.y, { steps: 3 });
+  await delay(100);
+  await page.mouse.up();
+  await delay(120);
+  const afterAi = await page.evaluate(() => ({
+    ai: wikiBrain.layout.ai,
+    stored: wikiBrain.layout.stored.ai,
+    panelWidth: Math.round(document.getElementById('ask-panel').getBoundingClientRect().width),
+    stageWidth: Math.round(document.querySelector('.stage').getBoundingClientRect().width),
+  }));
+  assert(afterAi.ai >= aiStart + 75, `右栏拖动没有变宽：${aiStart} → ${afterAi.ai}`);
+  assertEqual(afterAi.stored, afterAi.ai, '右栏宽度没有写入内存布局状态');
+  assertEqual(afterAi.panelWidth, afterAi.ai, '右栏布局状态与面板实际宽度不一致');
+  assert(afterAi.stageWidth > 400, '拖动后中间星图被挤得太窄：' + afterAi.stageWidth);
+
+  const cameraAfter = await camera();
+  for (const key of ['x', 'y', 'z', 'tx', 'ty', 'tz']) {
+    assert(
+      Math.abs(cameraAfter[key] - cameraBefore[key]) < 0.5,
+      `拖动把手时星图相机被移动了（${key}：${cameraBefore[key]} → ${cameraAfter[key]}）`,
+    );
+  }
+
+  // 刷新后宽度保留。
+  await page.reload({ waitUntil: 'domcontentloaded', timeout: 30000 });
+  await waitReady(page);
+  const reloaded = await page.evaluate(() => ({ rail: wikiBrain.layout.rail, ai: wikiBrain.layout.ai }));
+  assert(Math.abs(reloaded.rail - afterRail.rail) <= 1, `刷新后左栏宽度丢失：${afterRail.rail} → ${reloaded.rail}`);
+  assert(Math.abs(reloaded.ai - afterAi.ai) <= 1, `刷新后右栏宽度丢失：${afterAi.ai} → ${reloaded.ai}`);
+
+  // 键盘 ±8px。
+  await page.focus('#resize-rail');
+  await page.keyboard.press('ArrowRight');
+  await delay(80);
+  const keyboardRail = await page.evaluate(() => wikiBrain.layout.rail);
+  assertEqual(keyboardRail, reloaded.rail + 8, '左栏键盘方向键没有 ±8px');
+  await page.focus('#resize-ai');
+  await page.keyboard.press('ArrowLeft');
+  await delay(80);
+  const keyboardAi = await page.evaluate(() => ({ ai: wikiBrain.layout.ai, stored: wikiBrain.layout.stored.ai }));
+  assertEqual(keyboardAi.ai, reloaded.ai + 8, '右栏键盘方向键没有 ±8px');
+  assertEqual(keyboardAi.stored, keyboardAi.ai, '键盘调整后宽度没有持久化');
+
+  // 双击复位默认值。
+  const railHandle2 = await boxOf('#resize-rail');
+  await doubleClickAt(railHandle2);
+  await delay(120);
+  const resetRail = await page.evaluate(() => ({
+    rail: wikiBrain.layout.rail,
+    stored: wikiBrain.layout.stored.rail,
+    ai: wikiBrain.layout.ai,
+  }));
+  assertEqual(resetRail.rail, 56, '双击左栏把手没有复位到默认 56px');
+  assertEqual(resetRail.stored, undefined, '双击左栏后仍保留旧的 local 宽度');
+  assertEqual(resetRail.ai, keyboardAi.ai, '复位移左栏时误改了右栏宽度');
+
+  const aiHandle2 = await boxOf('#resize-ai');
+  await doubleClickAt(aiHandle2);
+  await delay(120);
+  const resetAi = await page.evaluate(() => ({
+    ai: wikiBrain.layout.ai,
+    stored: wikiBrain.layout.stored.ai,
+    raw: localStorage.getItem('wiki-brain:layout'),
+  }));
+  assertEqual(resetAi.ai, 384, '双击右栏把手没有复位到默认 384px');
+  assertEqual(resetAi.stored, undefined, '双击右栏后仍保留旧的 local 宽度');
+  assertEqual(resetAi.raw, null, '两栏都复位后 localStorage 仍残留布局键');
+
+  // 折叠 AI 时右栏把手消失；展开后恢复。
+  await page.click('#ask-collapse');
+  await delay(150);
+  const collapsed = await page.evaluate(() => ({
+    store: wikiBrain.layout.collapsed,
+    aiHandleDisplay: getComputedStyle(document.getElementById('resize-ai')).display,
+    railHandleDisplay: getComputedStyle(document.getElementById('resize-rail')).display,
+    panelWidth: Math.round(document.getElementById('ask-panel').getBoundingClientRect().width),
+  }));
+  assertEqual(collapsed.store, true, 'AI 折叠状态没有标记');
+  assertEqual(collapsed.aiHandleDisplay, 'none', 'AI 折叠后右栏把手仍然显示');
+  assert(collapsed.railHandleDisplay !== 'none', 'AI 折叠后左栏把手不应被隐藏');
+  assert(collapsed.panelWidth <= 31, 'AI 折叠后宽度不是 30px：' + collapsed.panelWidth);
+  await page.click('#ask-expand');
+  await delay(150);
+  const expandedAi = await page.evaluate(() => ({
+    store: wikiBrain.layout.collapsed,
+    ai: wikiBrain.layout.ai,
+    panelWidth: Math.round(document.getElementById('ask-panel').getBoundingClientRect().width),
+  }));
+  assertEqual(expandedAi.store, false, 'AI 展开状态没有恢复');
+  assertEqual(expandedAi.ai, 384, 'AI 展开后宽度不是默认值');
+  assertEqual(expandedAi.panelWidth, expandedAi.ai, 'AI 展开后布局宽度与实际宽度不一致');
+
+  // 窄屏堆叠（≤980px）下不启用横向拖拽。
+  await page.setViewport({ width: 900, height: 900 });
+  await delay(250);
+  const stacked = await page.evaluate(() => ({
+    stacked: wikiBrain.layout.stacked,
+    railDisplay: getComputedStyle(document.getElementById('resize-rail')).display,
+    aiDisplay: getComputedStyle(document.getElementById('resize-ai')).display,
+    appColumns: getComputedStyle(document.getElementById('app')).gridTemplateColumns,
+  }));
+  assertEqual(stacked.stacked, true, '900px 宽没有进入堆叠布局');
+  assertEqual(stacked.railDisplay, 'none', '堆叠布局下左栏把手仍然显示');
+  assertEqual(stacked.aiDisplay, 'none', '堆叠布局下右栏把手仍然显示');
+  assert(!stacked.appColumns.includes(' '), '堆叠布局仍是多列：' + stacked.appColumns);
+
+  await ctx.shot('11-layout-resize.png');
+  assertNoConsoleErrors(errors);
+}
+
 // ───────────────────────── 装配 ─────────────────────────
 
 const FLOWS = [
@@ -1093,6 +1307,7 @@ const FLOWS = [
   { id: '08', name: '⑧ 状态条：规模超限 / watcher 降级（队列忙不告警）', run: flowNotices },
   { id: '09', name: '⑨ ?demo=1 内置数据、零后端请求', run: flowDemoMode },
   { id: '10', name: '⑩ prefers-reduced-motion：不自转、无镜头动画', run: flowReducedMotion },
+  { id: '11', name: '⑪ 左右栏宽度拖动 / 持久化 / 复位 / 折叠与窄屏', run: flowLayoutResize },
 ];
 
 /**

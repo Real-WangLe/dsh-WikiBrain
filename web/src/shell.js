@@ -27,6 +27,22 @@ export const FOR_REVIEW_HINT = '待复核（未复核 + 已过期 + 复核失效
 
 const NAV_TITLES = { import: '资料', review: '待确认', settings: '设置' };
 
+// ── 左右栏宽度（本地偏好，存 localStorage） ─────────────────────────────
+// 左栏：图标导航；右栏：AI 问答。折叠态（AI 收成 30px 窄条）与窄屏堆叠
+// （≤980px）下不启用拖拽；AI 面板宽度上限再受窗口 60% 与中间星图最小宽度约束。
+const LAYOUT_STORAGE_KEY = 'wiki-brain:layout';
+const RAIL_MIN = 48;
+const RAIL_MAX = 120;
+const RAIL_DEFAULT = 56;
+const AI_MIN = 320;
+const AI_MAX = 720;
+const AI_DEFAULT = 384;
+const AI_DEFAULT_NARROW = 330;
+const STAGE_MIN = 480;
+const STACKED_MEDIA = '(max-width: 980px)';
+const AI_NARROW_MEDIA = '(max-width: 1240px)';
+const RESIZE_STEP = 8;
+
 export function createShell({
   onNav,
   onLegend,
@@ -61,6 +77,10 @@ export function createShell({
     railBadge: document.getElementById('rail-badge'),
     alert: document.getElementById('dock-alert'),
     alertText: document.getElementById('alert-text'),
+    rail: document.querySelector('.rail'),
+    ai: document.getElementById('ask-panel'),
+    resizeRail: document.getElementById('resize-rail'),
+    resizeAi: document.getElementById('resize-ai'),
     /** 配色方案上拉菜单（触发器是 els.tools.palette） */
     paletteMenu: document.getElementById('palette-menu'),
     paletteMenuList: document.getElementById('palette-menu-list'),
@@ -88,6 +108,229 @@ export function createShell({
   let graphByLamp = null;
   /** 当前配色方案 id（内置 a/b/c 或自建 d~z；图例圆点与工具栏按钮共用，由 main.js 通过 setPalette 同步） */
   let palette = DEFAULT_PALETTE;
+
+  // ── 左右栏拖拽 ─────────────────────────────────────────────────────────
+  /** 用户明确设置过的宽度；缺字段 = 跟随 CSS 默认值（窄屏 330 / 正常 384）。 */
+  const layoutWidths = readLayoutWidths();
+  /** @type {{ kind:'rail'|'ai', pointerId:number|undefined, startX:number, startWidth:number, handle:HTMLElement }|null} */
+  let resizing = null;
+
+  function readLayoutWidths() {
+    try {
+      const parsed = JSON.parse(localStorage.getItem(LAYOUT_STORAGE_KEY) || 'null');
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return {};
+      /** @type {{ rail?: number, ai?: number }} */
+      const out = {};
+      for (const [key, min, max] of [
+        ['rail', RAIL_MIN, RAIL_MAX],
+        ['ai', AI_MIN, AI_MAX],
+      ]) {
+        const value = Number(parsed[key]);
+        if (Number.isFinite(value) && value > 0) out[key] = Math.min(max, Math.max(min, Math.round(value)));
+      }
+      return out;
+    } catch {
+      return {};
+    }
+  }
+
+  function persistLayoutWidths() {
+    try {
+      const payload = {};
+      if (layoutWidths.rail != null) payload.rail = layoutWidths.rail;
+      if (layoutWidths.ai != null) payload.ai = layoutWidths.ai;
+      if (Object.keys(payload).length === 0) localStorage.removeItem(LAYOUT_STORAGE_KEY);
+      else localStorage.setItem(LAYOUT_STORAGE_KEY, JSON.stringify(payload));
+    } catch {
+      /* 隐私模式下存不了，拖拽仍然生效。 */
+    }
+  }
+
+  function mediaMatches(query) {
+    return typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia(query).matches;
+  }
+
+  function viewportWidth() {
+    return Math.max(320, Number(document.documentElement?.clientWidth || window.innerWidth) || 1280);
+  }
+
+  function defaultAiWidth() {
+    return mediaMatches(AI_NARROW_MEDIA) ? AI_DEFAULT_NARROW : AI_DEFAULT;
+  }
+
+  function currentWidth(kind) {
+    const node = kind === 'rail' ? els.rail : els.ai;
+    const rect = node?.getBoundingClientRect?.();
+    if (rect && rect.width > 0) return Math.round(rect.width);
+    return kind === 'rail' ? RAIL_DEFAULT : defaultAiWidth();
+  }
+
+  /**
+   * 当前窗口下最终生效的宽度：夹到各自范围、AI 不超过窗口 60%，
+   * 再从 AI（其次左栏）让出中间星图的最小宽度 STAGE_MIN。
+   */
+  function targetWidths() {
+    const vw = viewportWidth();
+    let rail = layoutWidths.rail ?? RAIL_DEFAULT;
+    let ai = layoutWidths.ai ?? defaultAiWidth();
+    rail = Math.min(RAIL_MAX, Math.max(RAIL_MIN, Math.round(rail)));
+    ai = Math.min(AI_MAX, Math.max(AI_MIN, Math.round(ai)));
+    ai = Math.min(ai, Math.max(AI_MIN, Math.floor(vw * 0.6)));
+    const overflow = rail + ai + STAGE_MIN - vw;
+    if (overflow > 0) {
+      const takeAi = Math.min(overflow, Math.max(0, ai - AI_MIN));
+      ai -= takeAi;
+      const rest = overflow - takeAi;
+      if (rest > 0) rail = Math.max(RAIL_MIN, rail - rest);
+    }
+    return { rail, ai };
+  }
+
+  function updateResizeAria(target) {
+    if (els.resizeRail) {
+      els.resizeRail.setAttribute('aria-valuemin', String(RAIL_MIN));
+      els.resizeRail.setAttribute('aria-valuemax', String(RAIL_MAX));
+      els.resizeRail.setAttribute('aria-valuenow', String(target.rail));
+      els.resizeRail.setAttribute('aria-valuetext', `${target.rail} 像素`);
+    }
+    if (els.resizeAi) {
+      els.resizeAi.setAttribute('aria-valuemin', String(AI_MIN));
+      els.resizeAi.setAttribute('aria-valuemax', String(AI_MAX));
+      els.resizeAi.setAttribute('aria-valuenow', String(target.ai));
+      els.resizeAi.setAttribute('aria-valuetext', `${target.ai} 像素`);
+    }
+  }
+
+  /** 应用存下来的宽度（只在用户设置过的栏上写 CSS 变量，其余继续跟随 CSS/媒体查询）。 */
+  function applyLayoutWidths() {
+    const target = targetWidths();
+    const style = document.documentElement?.style;
+    if (style) {
+      if (layoutWidths.rail != null) style.setProperty('--rail-w', `${target.rail}px`);
+      else style.removeProperty('--rail-w');
+      if (layoutWidths.ai != null) style.setProperty('--ai-w', `${target.ai}px`);
+      else style.removeProperty('--ai-w');
+    }
+    updateResizeAria(target);
+  }
+
+  /** 设置一栏宽度（即时生效，可选落盘）。 */
+  function setLayoutWidth(kind, value, { persist = false } = {}) {
+    const numeric = Number(value);
+    if (!Number.isFinite(numeric)) return;
+    const vw = viewportWidth();
+    const min = kind === 'rail' ? RAIL_MIN : AI_MIN;
+    const maxBase = kind === 'rail' ? RAIL_MAX : Math.min(AI_MAX, Math.max(AI_MIN, Math.floor(vw * 0.6)));
+    const otherKind = kind === 'rail' ? 'ai' : 'rail';
+    const stageMax = vw - currentWidth(otherKind) - STAGE_MIN;
+    const max = Math.max(min, Math.min(maxBase, stageMax));
+    layoutWidths[kind] = Math.min(max, Math.max(min, Math.round(numeric)));
+    applyLayoutWidths();
+    if (persist) persistLayoutWidths();
+  }
+
+  function resetLayoutWidth(kind) {
+    delete layoutWidths[kind];
+    applyLayoutWidths();
+    persistLayoutWidths();
+  }
+
+  function beginResize(kind, event) {
+    if (event.button !== undefined && event.button !== 0) return;
+    if (mediaMatches(STACKED_MEDIA)) return;
+    if (kind === 'ai' && document.body.classList.contains('ai-collapsed')) return;
+    const handle = kind === 'rail' ? els.resizeRail : els.resizeAi;
+    if (!handle) return;
+    resizing = {
+      kind,
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startWidth: currentWidth(kind),
+      handle,
+    };
+    document.body.classList.add('is-resizing');
+    handle.classList.add('is-dragging');
+    try {
+      handle.setPointerCapture?.(event.pointerId);
+    } catch {
+      /* 某些输入设备不支持 pointer capture */
+    }
+    try {
+      handle.focus?.({ preventScroll: true });
+    } catch {
+      /* 忽略焦点失败 */
+    }
+  }
+
+  function moveResize(event) {
+    if (!resizing) return;
+    if (
+      resizing.pointerId !== undefined &&
+      event.pointerId !== undefined &&
+      event.pointerId !== resizing.pointerId
+    ) {
+      return;
+    }
+    const delta = event.clientX - resizing.startX;
+    const next = resizing.kind === 'rail' ? resizing.startWidth + delta : resizing.startWidth - delta;
+    setLayoutWidth(resizing.kind, next);
+    if (event.cancelable) event.preventDefault();
+  }
+
+  function endResize(event) {
+    if (!resizing) return;
+    if (
+      event &&
+      resizing.pointerId !== undefined &&
+      event.pointerId !== undefined &&
+      event.pointerId !== resizing.pointerId
+    ) {
+      return;
+    }
+    const { handle, pointerId } = resizing;
+    resizing = null;
+    document.body.classList.remove('is-resizing');
+    handle.classList.remove('is-dragging');
+    try {
+      handle.releasePointerCapture?.(pointerId);
+    } catch {
+      /* 已经释放 */
+    }
+    persistLayoutWidths();
+  }
+
+  function wireResizeHandle(kind, handle) {
+    if (!handle) return;
+    handle.addEventListener('pointerdown', (event) => beginResize(kind, event));
+    handle.addEventListener('dblclick', (event) => {
+      if (mediaMatches(STACKED_MEDIA)) return;
+      event.preventDefault();
+      resetLayoutWidth(kind);
+    });
+    handle.addEventListener('keydown', (event) => {
+      if (mediaMatches(STACKED_MEDIA)) return;
+      if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+      event.preventDefault();
+      const current = currentWidth(kind);
+      let next;
+      if (event.key === 'Home') next = kind === 'rail' ? RAIL_MIN : AI_MIN;
+      else if (event.key === 'End') next = kind === 'rail' ? RAIL_MAX : AI_MAX;
+      else if (kind === 'rail') next = current + (event.key === 'ArrowRight' ? RESIZE_STEP : -RESIZE_STEP);
+      else next = current + (event.key === 'ArrowLeft' ? RESIZE_STEP : -RESIZE_STEP);
+      setLayoutWidth(kind, next, { persist: true });
+    });
+  }
+
+  wireResizeHandle('rail', els.resizeRail);
+  wireResizeHandle('ai', els.resizeAi);
+  if (typeof window !== 'undefined') {
+    window.addEventListener('pointermove', moveResize);
+    window.addEventListener('pointerup', endResize);
+    window.addEventListener('pointercancel', endResize);
+    window.addEventListener('blur', () => endResize());
+    window.addEventListener('resize', () => applyLayoutWidths());
+  }
+  applyLayoutWidths();
 
   function setPressed(button, pressed) {
     if (button) button.setAttribute('aria-pressed', String(Boolean(pressed)));
@@ -712,6 +955,24 @@ export function createShell({
     typesOf,
     get nav() {
       return navName;
+    },
+    /** 左右栏布局状态（e2e / 调试用；正常入口是拖拽把手与键盘）。 */
+    get layout() {
+      const target = targetWidths();
+      return {
+        rail: currentWidth('rail'),
+        ai: currentWidth('ai'),
+        target,
+        stored: { ...layoutWidths },
+        railMin: RAIL_MIN,
+        railMax: RAIL_MAX,
+        aiMin: AI_MIN,
+        aiMax: AI_MAX,
+        stageMin: STAGE_MIN,
+        dragging: resizing ? resizing.kind : null,
+        stacked: mediaMatches(STACKED_MEDIA),
+        collapsed: document.body.classList.contains('ai-collapsed'),
+      };
     },
     get nodes() {
       return graphNodes;
