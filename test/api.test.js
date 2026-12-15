@@ -566,7 +566,7 @@ test('GET /status：kb / counts / scale / watcher / queue / model / kbList', asy
   assert.deepEqual(calls.getKb, ['demo']);
 });
 
-test('GET /status：规模超限 / watcher 降级 / 队列忙各产生一条中文提示', async () => {
+test('GET /status：规模超限 / watcher 降级各产生一条中文提示，队列忙只进 queue 字段', async () => {
   const { api } = makeEnv({
     kbOverrides: {
       status: () => ({
@@ -586,10 +586,11 @@ test('GET /status：规模超限 / watcher 降级 / 队列忙各产生一条中�
     },
   });
   const { json } = await requestJson(api, 'GET', '/status');
-  assert.equal(json.notices.length, 3);
+  // 队列忙是正常的后台状态（批量复核 / 重建），不是需要浮到顶部状态条的错误告警。
+  assert.equal(json.notices.length, 2);
   assert.match(json.notices[0], /900.*500/);
   assert.match(json.notices[1], /轮询/);
-  assert.match(json.notices[2], /写入队列忙：ingest/);
+  assert(json.queue.busy === true, '队列状态本身仍应通过 queue 字段暴露');
 });
 
 test('GET /status：没有 watcher 时 mode=off 且不产生"已降级"提示', async () => {

@@ -1002,11 +1002,12 @@ async function flowNotices(ctx) {
     watcherMode: wikiBrain.state.status?.watcher?.mode || '',
   }));
 
-  assert(!info.hidden && info.notices.length >= 3, '降级状态下提示行不足：' + JSON.stringify(info.notices));
+  assert(!info.hidden && info.notices.length >= 2, '降级状态下提示行不足：' + JSON.stringify(info.notices));
   const joined = info.notices.join(' | ');
   assert(/上限/.test(joined), '缺少规模超限提示：' + joined);
   assert(/轮询/.test(joined), '缺少 watcher 降级提示：' + joined);
-  assert(/队列忙/.test(joined), '缺少写入队列忙提示：' + joined);
+  // 队列忙是后台写任务（批量复核 / 重建）的正常状态，不该以告警形式浮到顶部状态条。
+  assert(!/队列忙|写入队列/.test(joined), '队列忙不应作为告警出现：' + joined);
   assert(!info.badgeHidden && Number(info.badge) > 0, '「待确认」角标没有显示待办数：' + info.badge);
 
   await ctx.shot('08-notices.png');
@@ -1089,7 +1090,7 @@ const FLOWS = [
   { id: '05', name: '⑤ 2D/3D 切换、领域隔离与取消、标签开关', run: flowViews },
   { id: '06', name: '⑥ 401 引导与 demo 链接', run: flowUnauthorized },
   { id: '07', name: '⑦ 正文清洗：脚本不执行、危险链接与属性被去掉', run: flowSanitize },
-  { id: '08', name: '⑧ 状态条：规模超限 / watcher 降级 / 队列忙', run: flowNotices },
+  { id: '08', name: '⑧ 状态条：规模超限 / watcher 降级（队列忙不告警）', run: flowNotices },
   { id: '09', name: '⑨ ?demo=1 内置数据、零后端请求', run: flowDemoMode },
   { id: '10', name: '⑩ prefers-reduced-motion：不自转、无镜头动画', run: flowReducedMotion },
 ];

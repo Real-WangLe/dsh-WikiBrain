@@ -2,7 +2,8 @@
 // 用法：import { start, stop } from './fixture-server.mjs'; const { url } = await start();
 //
 // 覆盖 设计约定文档 §6 的全部路由；写操作只改内存，不落盘。
-// 另外支持 `?kb=degraded`，让 /status 返回规模超限 + watcher 降级 + 队列忙，供界面提示行测试。
+// 另外支持 `?kb=degraded`，让 /status 返回规模超限 + watcher 降级 + 队列忙，供界面提示行测试
+// （队列忙应只通过 queue 字段暴露，不进入顶部告警提示行）。
 // `/ask` 按 `mode`（library / general）与 `history` 模拟意图分类、依据继承、概括目录与通用解释。
 
 import http from 'node:http';

@@ -216,7 +216,6 @@ export function createShell({
     // 不能因为一长一短就重复出现在状态条里。
     const topicOf = (text) => {
       if (/轮询|监听/.test(text)) return 'watcher';
-      if (/队列|写入/.test(text)) return 'queue';
       if (/上限|规模/.test(text)) return 'scale';
       if (/手工修改|哈希/.test(text)) return 'hash';
       if (/模型|图像/.test(text)) return 'model';
@@ -240,9 +239,6 @@ export function createShell({
     // 'off' 表示还没有可监听的库（干净安装 / 刚建库），不是“降级”，不该报警。
     if (status?.watcher && status.watcher.mode !== 'ok' && status.watcher.mode !== 'off') {
       add('目录监听已降级为轮询，文件变更最多延迟数秒');
-    }
-    if (status?.queue?.busy) {
-      add(`写入队列忙${status.queue.running ? `：${status.queue.running}` : ''}`);
     }
     if (counts.hashMismatch) {
       add(`${counts.hashMismatch} 页正文被手工修改，原复核已失效`);
