@@ -9,7 +9,7 @@
   <a href="LICENSE"><img alt="license" src="https://img.shields.io/badge/license-MIT-3DA639?style=for-the-badge" /></a>
   <img alt="DSH plugin" src="https://img.shields.io/badge/DSH-plugin-4B8BBE?style=for-the-badge" />
   <img alt="node" src="https://img.shields.io/badge/node-%E2%89%A522.13-339933?style=for-the-badge&logo=node.js&logoColor=white" />
-  <img alt="tests" src="https://img.shields.io/badge/tests-559%20passing-2ea44f?style=for-the-badge" />
+  <img alt="tests" src="https://img.shields.io/badge/tests-589%20passing-2ea44f?style=for-the-badge" />
 </div>
 
 <div align="center">
@@ -173,13 +173,13 @@ dsh plugin --profile web add link:"$PWD"
 ```bash
 npm install
 npm run build:web        # esbuild 打包 web/src → web/app.js（构建产物随仓库提供）
-npm test                 # 单测（node:test，570 项）
-npm run e2e              # 无头 Chrome + 夹具（假 API / 假模型），40 条用户流程（需要本机 Chrome）
+npm test                 # 单测（node:test，589 项）
+npm run e2e              # 无头 Chrome + 夹具（假 API / 假模型），41 条用户流程（需要本机 Chrome）
 node test/e2e/real.mjs   # 真栈 e2e：真实宿主 + 真实 API（只有 LLM 是假的），需要一份示例知识库放在 examples/
 npm run eval             # 提示词评测（5 套 60 用例；需要宿主模型凭据，端点用 WIKI_BRAIN_EVAL_BASE_URL 指定）
 ```
 
-当前状态（2026-12-14，本机自测）：单测 **570/570**、假 API e2e **40/40**、真栈 e2e **10/10**、**mock 评测 60/60**。
+当前状态（2026-12-15，本机自测）：单测 **589/589**、假 API e2e **41/41**、真栈 e2e **10/10**、**mock 评测 60/60**。
 （真栈 e2e 需要一份本机临时知识库做输入：把任意知识库放到 `examples/sample-kb` 即可，该目录不进仓库。
 真实模型评测需要宿主模型凭据，用 `WIKI_BRAIN_EVAL_BASE_URL` 指定端点自行跑。）
 

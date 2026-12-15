@@ -9,7 +9,7 @@
   <a href="LICENSE"><img alt="license" src="https://img.shields.io/badge/license-MIT-3DA639?style=for-the-badge" /></a>
   <img alt="DSH plugin" src="https://img.shields.io/badge/DSH-plugin-4B8BBE?style=for-the-badge" />
   <img alt="node" src="https://img.shields.io/badge/node-%E2%89%A522.13-339933?style=for-the-badge&logo=node.js&logoColor=white" />
-  <img alt="tests" src="https://img.shields.io/badge/tests-559%20passing-2ea44f?style=for-the-badge" />
+  <img alt="tests" src="https://img.shields.io/badge/tests-589%20passing-2ea44f?style=for-the-badge" />
 </div>
 
 <div align="center">
@@ -177,13 +177,13 @@ Works out of the box. To change it, override by `id` in the profile's `cordis.pa
 ```bash
 npm install
 npm run build:web        # esbuild: web/src → web/app.js (the built bundle is committed)
-npm test                 # unit tests (node:test, 570)
+npm test                 # unit tests (node:test, 589)
 npm run e2e              # headless Chrome + fixture API (fake API / fake model), 40 user flows (needs Chrome)
 node test/e2e/real.mjs   # real-stack e2e: real host + real API (only the LLM is faked); needs a sample base at examples/
 npm run eval             # prompt evaluation (5 suites / 60 cases; set WIKI_BRAIN_EVAL_BASE_URL for the endpoint)
 ```
 
-Status (2026-12-14, self-tested locally): unit **559/559**, fixture e2e **40/40**, real-stack e2e **10/10**, **mock eval 60/60**.
+Status (2026-12-15, self-tested locally): unit **589/589**, fixture e2e **41/41**, real-stack e2e **10/10**, **mock eval 60/60**.
 (The real-stack e2e flows and the example-base check need a sample knowledge base as input — drop one into
 `examples/sample-kb` to run them.)
 
