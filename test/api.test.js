@@ -1764,6 +1764,25 @@ test('错误映射：LLM_TIMEOUT → 504 且带 retryable', async () => {
   assert.equal(json.error.retryable, true);
 });
 
+test('错误映射：LLM_CHANNEL_BUSY → 503 且可重试', async () => {
+  const { api } = makeEnv({
+    depsOverrides: {
+      getAsk: () => ({
+        async ask() {
+          throw Object.assign(new Error('DSH 会话正在进行中'), {
+            code: 'LLM_CHANNEL_BUSY',
+            retryable: true,
+          });
+        },
+      }),
+    },
+  });
+  const { res, json } = await requestJson(api, 'POST', '/ask', { question: 'q', stream: false });
+  assert.equal(res.status, 503);
+  assert.equal(json.error.code, 'LLM_CHANNEL_BUSY');
+  assert.equal(json.error.retryable, true);
+});
+
 test('错误映射：未知异常 → 500，message 只含 err.message 不含堆栈', async () => {
   const { api, calls } = makeEnv({
     depsOverrides: {
