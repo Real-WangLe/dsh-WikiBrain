@@ -27,17 +27,20 @@ export const FOR_REVIEW_HINT = '待复核（未复核 + 已过期 + 复核失效
 
 const NAV_TITLES = { import: '资料', review: '待确认', settings: '设置' };
 
-// ── 左右栏宽度（本地偏好，存 localStorage） ─────────────────────────────
-// 左栏：图标导航；右栏：AI 问答。折叠态（AI 收成 30px 窄条）与窄屏堆叠
-// （≤980px）下不启用拖拽；AI 面板宽度上限再受窗口 60% 与中间星图最小宽度约束。
+// ── 面板宽度（本地偏好，存 localStorage） ─────────────────────────────
+// 右侧：AI 问答；侧面板：资料 / 待确认 / 设置打开后的左滑面板（拖它的右边框）。
+// 折叠态（AI 收成 30px 窄条）与窄屏堆叠（≤980px）下不启用拖拽；AI 面板宽度上限
+// 再受窗口 60% 与中间星图最小宽度约束，侧面板受星图区宽度约束。
 const LAYOUT_STORAGE_KEY = 'wiki-brain:layout';
-const RAIL_MIN = 48;
-const RAIL_MAX = 120;
-const RAIL_DEFAULT = 56;
+const RAIL_WIDTH = 56;
 const AI_MIN = 320;
 const AI_MAX = 720;
 const AI_DEFAULT = 384;
 const AI_DEFAULT_NARROW = 330;
+const SIDE_MIN = 260;
+const SIDE_DEFAULT = 372;
+const SIDE_STORED_MAX = 4000;
+const SIDE_MARGIN = 24;
 const STAGE_MIN = 480;
 const STACKED_MEDIA = '(max-width: 980px)';
 const AI_NARROW_MEDIA = '(max-width: 1240px)';
@@ -77,10 +80,10 @@ export function createShell({
     railBadge: document.getElementById('rail-badge'),
     alert: document.getElementById('dock-alert'),
     alertText: document.getElementById('alert-text'),
-    rail: document.querySelector('.rail'),
+    stage: document.querySelector('.stage'),
     ai: document.getElementById('ask-panel'),
-    resizeRail: document.getElementById('resize-rail'),
     resizeAi: document.getElementById('resize-ai'),
+    resizeSide: document.getElementById('resize-side'),
     /** 配色方案上拉菜单（触发器是 els.tools.palette） */
     paletteMenu: document.getElementById('palette-menu'),
     paletteMenuList: document.getElementById('palette-menu-list'),
@@ -109,21 +112,21 @@ export function createShell({
   /** 当前配色方案 id（内置 a/b/c 或自建 d~z；图例圆点与工具栏按钮共用，由 main.js 通过 setPalette 同步） */
   let palette = DEFAULT_PALETTE;
 
-  // ── 左右栏拖拽 ─────────────────────────────────────────────────────────
-  /** 用户明确设置过的宽度；缺字段 = 跟随 CSS 默认值（窄屏 330 / 正常 384）。 */
+  // ── 面板宽度拖拽 ──────────────────────────────────────────────────────
+  /** 用户明确设置过的宽度；缺字段 = 跟随 CSS 默认值（窄屏 AI 330 / 正常 384，侧面板 372）。 */
   const layoutWidths = readLayoutWidths();
-  /** @type {{ kind:'rail'|'ai', pointerId:number|undefined, startX:number, startWidth:number, handle:HTMLElement }|null} */
+  /** @type {{ kind:'ai'|'side', pointerId:number|undefined, startX:number, startWidth:number, handle:HTMLElement }|null} */
   let resizing = null;
 
   function readLayoutWidths() {
     try {
       const parsed = JSON.parse(localStorage.getItem(LAYOUT_STORAGE_KEY) || 'null');
       if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return {};
-      /** @type {{ rail?: number, ai?: number }} */
+      /** @type {{ ai?: number, side?: number }} */
       const out = {};
       for (const [key, min, max] of [
-        ['rail', RAIL_MIN, RAIL_MAX],
         ['ai', AI_MIN, AI_MAX],
+        ['side', SIDE_MIN, SIDE_STORED_MAX],
       ]) {
         const value = Number(parsed[key]);
         if (Number.isFinite(value) && value > 0) out[key] = Math.min(max, Math.max(min, Math.round(value)));
@@ -137,8 +140,8 @@ export function createShell({
   function persistLayoutWidths() {
     try {
       const payload = {};
-      if (layoutWidths.rail != null) payload.rail = layoutWidths.rail;
       if (layoutWidths.ai != null) payload.ai = layoutWidths.ai;
+      if (layoutWidths.side != null) payload.side = layoutWidths.side;
       if (Object.keys(payload).length === 0) localStorage.removeItem(LAYOUT_STORAGE_KEY);
       else localStorage.setItem(LAYOUT_STORAGE_KEY, JSON.stringify(payload));
     } catch {
@@ -158,58 +161,65 @@ export function createShell({
     return mediaMatches(AI_NARROW_MEDIA) ? AI_DEFAULT_NARROW : AI_DEFAULT;
   }
 
+  function aiCollapsed() {
+    return document.body.classList.contains('ai-collapsed');
+  }
+
   function currentWidth(kind) {
-    const node = kind === 'rail' ? els.rail : els.ai;
+    const node = kind === 'side' ? els.sidePanel : els.ai;
     const rect = node?.getBoundingClientRect?.();
     if (rect && rect.width > 0) return Math.round(rect.width);
-    return kind === 'rail' ? RAIL_DEFAULT : defaultAiWidth();
+    return kind === 'side' ? SIDE_DEFAULT : defaultAiWidth();
+  }
+
+  /** AI 面板在当前窗口下的最大宽度：不超过自身上限、窗口 60%，并给星图留出 STAGE_MIN。 */
+  function maxAiWidth() {
+    const vw = viewportWidth();
+    const byViewport = Math.min(AI_MAX, Math.max(AI_MIN, Math.floor(vw * 0.6)));
+    return Math.max(AI_MIN, Math.min(byViewport, vw - RAIL_WIDTH - STAGE_MIN));
   }
 
   /**
-   * 当前窗口下最终生效的宽度：夹到各自范围、AI 不超过窗口 60%，
-   * 再从 AI（其次左栏）让出中间星图的最小宽度 STAGE_MIN。
+   * 当前窗口下最终生效的宽度：AI 夹到范围并给星图留出 STAGE_MIN；
+   * 侧面板宽度受星图区宽度（减去右侧 24px 余量）约束。
    */
   function targetWidths() {
-    const vw = viewportWidth();
-    let rail = layoutWidths.rail ?? RAIL_DEFAULT;
     let ai = layoutWidths.ai ?? defaultAiWidth();
-    rail = Math.min(RAIL_MAX, Math.max(RAIL_MIN, Math.round(rail)));
     ai = Math.min(AI_MAX, Math.max(AI_MIN, Math.round(ai)));
-    ai = Math.min(ai, Math.max(AI_MIN, Math.floor(vw * 0.6)));
-    const overflow = rail + ai + STAGE_MIN - vw;
-    if (overflow > 0) {
-      const takeAi = Math.min(overflow, Math.max(0, ai - AI_MIN));
-      ai -= takeAi;
-      const rest = overflow - takeAi;
-      if (rest > 0) rail = Math.max(RAIL_MIN, rail - rest);
-    }
-    return { rail, ai };
+    ai = Math.min(ai, maxAiWidth());
+    const vw = viewportWidth();
+    const stageWidth = mediaMatches(STACKED_MEDIA)
+      ? vw
+      : Math.max(0, vw - RAIL_WIDTH - (aiCollapsed() ? 30 : ai));
+    const sideMax = Math.max(SIDE_MIN, Math.floor(stageWidth - SIDE_MARGIN));
+    const side = Math.min(sideMax, Math.max(SIDE_MIN, Math.round(layoutWidths.side ?? SIDE_DEFAULT)));
+    return { ai, side, sideMax };
   }
 
   function updateResizeAria(target) {
-    if (els.resizeRail) {
-      els.resizeRail.setAttribute('aria-valuemin', String(RAIL_MIN));
-      els.resizeRail.setAttribute('aria-valuemax', String(RAIL_MAX));
-      els.resizeRail.setAttribute('aria-valuenow', String(target.rail));
-      els.resizeRail.setAttribute('aria-valuetext', `${target.rail} 像素`);
-    }
     if (els.resizeAi) {
       els.resizeAi.setAttribute('aria-valuemin', String(AI_MIN));
       els.resizeAi.setAttribute('aria-valuemax', String(AI_MAX));
       els.resizeAi.setAttribute('aria-valuenow', String(target.ai));
       els.resizeAi.setAttribute('aria-valuetext', `${target.ai} 像素`);
     }
+    if (els.resizeSide) {
+      els.resizeSide.setAttribute('aria-valuemin', String(SIDE_MIN));
+      els.resizeSide.setAttribute('aria-valuemax', String(target.sideMax));
+      els.resizeSide.setAttribute('aria-valuenow', String(target.side));
+      els.resizeSide.setAttribute('aria-valuetext', `${target.side} 像素`);
+    }
   }
 
-  /** 应用存下来的宽度（只在用户设置过的栏上写 CSS 变量，其余继续跟随 CSS/媒体查询）。 */
+  /** 应用存下来的宽度（只在用户设置过的面板上写 CSS 变量，其余继续跟随 CSS/媒体查询）。 */
   function applyLayoutWidths() {
     const target = targetWidths();
     const style = document.documentElement?.style;
     if (style) {
-      if (layoutWidths.rail != null) style.setProperty('--rail-w', `${target.rail}px`);
-      else style.removeProperty('--rail-w');
       if (layoutWidths.ai != null) style.setProperty('--ai-w', `${target.ai}px`);
       else style.removeProperty('--ai-w');
+      if (layoutWidths.side != null) style.setProperty('--side-w', `${target.side}px`);
+      else style.removeProperty('--side-w');
     }
     updateResizeAria(target);
   }
@@ -218,13 +228,12 @@ export function createShell({
   function setLayoutWidth(kind, value, { persist = false } = {}) {
     const numeric = Number(value);
     if (!Number.isFinite(numeric)) return;
-    const vw = viewportWidth();
-    const min = kind === 'rail' ? RAIL_MIN : AI_MIN;
-    const maxBase = kind === 'rail' ? RAIL_MAX : Math.min(AI_MAX, Math.max(AI_MIN, Math.floor(vw * 0.6)));
-    const otherKind = kind === 'rail' ? 'ai' : 'rail';
-    const stageMax = vw - currentWidth(otherKind) - STAGE_MIN;
-    const max = Math.max(min, Math.min(maxBase, stageMax));
-    layoutWidths[kind] = Math.min(max, Math.max(min, Math.round(numeric)));
+    if (kind === 'side') {
+      const max = targetWidths().sideMax;
+      layoutWidths.side = Math.min(max, Math.max(SIDE_MIN, Math.round(numeric)));
+    } else {
+      layoutWidths.ai = Math.min(maxAiWidth(), Math.max(AI_MIN, Math.round(numeric)));
+    }
     applyLayoutWidths();
     if (persist) persistLayoutWidths();
   }
@@ -238,8 +247,9 @@ export function createShell({
   function beginResize(kind, event) {
     if (event.button !== undefined && event.button !== 0) return;
     if (mediaMatches(STACKED_MEDIA)) return;
-    if (kind === 'ai' && document.body.classList.contains('ai-collapsed')) return;
-    const handle = kind === 'rail' ? els.resizeRail : els.resizeAi;
+    if (kind === 'ai' && aiCollapsed()) return;
+    if (kind === 'side' && (!els.sidePanel || els.sidePanel.hidden || !els.sidePanel.classList.contains('is-open'))) return;
+    const handle = kind === 'side' ? els.resizeSide : els.resizeAi;
     if (!handle) return;
     resizing = {
       kind,
@@ -272,7 +282,7 @@ export function createShell({
       return;
     }
     const delta = event.clientX - resizing.startX;
-    const next = resizing.kind === 'rail' ? resizing.startWidth + delta : resizing.startWidth - delta;
+    const next = resizing.kind === 'side' ? resizing.startWidth + delta : resizing.startWidth - delta;
     setLayoutWidth(resizing.kind, next);
     if (event.cancelable) event.preventDefault();
   }
@@ -312,23 +322,28 @@ export function createShell({
       if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
       event.preventDefault();
       const current = currentWidth(kind);
+      const min = kind === 'side' ? SIDE_MIN : AI_MIN;
+      const max = kind === 'side' ? targetWidths().sideMax : maxAiWidth();
       let next;
-      if (event.key === 'Home') next = kind === 'rail' ? RAIL_MIN : AI_MIN;
-      else if (event.key === 'End') next = kind === 'rail' ? RAIL_MAX : AI_MAX;
-      else if (kind === 'rail') next = current + (event.key === 'ArrowRight' ? RESIZE_STEP : -RESIZE_STEP);
+      if (event.key === 'Home') next = min;
+      else if (event.key === 'End') next = max;
+      else if (kind === 'side') next = current + (event.key === 'ArrowRight' ? RESIZE_STEP : -RESIZE_STEP);
       else next = current + (event.key === 'ArrowLeft' ? RESIZE_STEP : -RESIZE_STEP);
       setLayoutWidth(kind, next, { persist: true });
     });
   }
 
-  wireResizeHandle('rail', els.resizeRail);
   wireResizeHandle('ai', els.resizeAi);
+  wireResizeHandle('side', els.resizeSide);
   if (typeof window !== 'undefined') {
     window.addEventListener('pointermove', moveResize);
     window.addEventListener('pointerup', endResize);
     window.addEventListener('pointercancel', endResize);
     window.addEventListener('blur', () => endResize());
     window.addEventListener('resize', () => applyLayoutWidths());
+    if (typeof ResizeObserver === 'function' && els.stage) {
+      new ResizeObserver(() => applyLayoutWidths()).observe(els.stage);
+    }
   }
   applyLayoutWidths();
 
@@ -390,7 +405,10 @@ export function createShell({
 
   function ready() {
     // 首次渲染时 #app 还是 hidden，图例 chip 量不到真实宽度；布局完成后再排一次。
-    requestAnimationFrame(() => balanceLegend());
+    requestAnimationFrame(() => {
+      balanceLegend();
+      applyLayoutWidths();
+    });
     els.boot.hidden = true;
     els.unauthorized.hidden = true;
     els.fatal.hidden = true;
@@ -956,18 +974,18 @@ export function createShell({
     get nav() {
       return navName;
     },
-    /** 左右栏布局状态（e2e / 调试用；正常入口是拖拽把手与键盘）。 */
+    /** 面板布局状态（e2e / 调试用；正常入口是拖拽把手与键盘）。 */
     get layout() {
       const target = targetWidths();
       return {
-        rail: currentWidth('rail'),
         ai: currentWidth('ai'),
+        side: currentWidth('side'),
         target,
         stored: { ...layoutWidths },
-        railMin: RAIL_MIN,
-        railMax: RAIL_MAX,
         aiMin: AI_MIN,
         aiMax: AI_MAX,
+        sideMin: SIDE_MIN,
+        sideMax: target.sideMax,
         stageMin: STAGE_MIN,
         dragging: resizing ? resizing.kind : null,
         stacked: mediaMatches(STACKED_MEDIA),
