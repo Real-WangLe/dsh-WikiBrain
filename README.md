@@ -5,7 +5,7 @@
 </div>
 
 <div align="center">
-  <a href="https://github.com/Real-WangLe/dsh-WikiBrain"><img alt="version" src="https://img.shields.io/badge/version-0.1.0-2ea44f?style=for-the-badge" /></a>
+  <a href="https://github.com/Real-WangLe/dsh-WikiBrain"><img alt="version" src="https://img.shields.io/badge/version-0.1.1-2ea44f?style=for-the-badge" /></a>
   <a href="LICENSE"><img alt="license" src="https://img.shields.io/badge/license-MIT-3DA639?style=for-the-badge" /></a>
   <img alt="DSH plugin" src="https://img.shields.io/badge/DSH-plugin-4B8BBE?style=for-the-badge" />
   <img alt="node" src="https://img.shields.io/badge/node-%E2%89%A522.13-339933?style=for-the-badge&logo=node.js&logoColor=white" />
@@ -40,6 +40,7 @@
 | 能力 | 说明 |
 |---|---|
 | 知识库管理 | **装完即用**：自带示例知识库「LLM 通用知识库」（约 350 页、六类齐全，安装时播种到 `$DSH_HOME/wiki-brain/`，只播一次、不覆盖同名库、可用 `seedExample: false` 关闭）。设置里列出根目录下所有库，点一下切换；可以再新建一个，也可以在行右侧删除（二次确认：手打库名后物理删除整个目录）。另有「打开离线演示」入口（`?demo=1`）内置 33 页前端演示数据，供未登录/加载失败时预览界面 |
+| 界面布局 | 「资料 / 待确认 / 设置」从侧面板右边框拖动调宽（默认 372px，最大随星图区宽度收缩）；右侧 AI 问答面板也可拖宽（320–720px）；宽度写入本地，双击把手复位。左侧导航图标栏固定 |
 | 模型选择 | 设置里列出 DSH 已配置的渠道与模型，可以给**当前知识库**单独指定一个（存在 `.wiki-brain/model.json`），也可以一键回到「跟随 DSH 默认」；不碰你的会话默认模型 |
 | 资料入库 | 「从本机导入…」选多个文件或整个文件夹，复制进该库的 `raw/`（同名跳过、不覆盖）；也可以在文件管理器里直接扔进 `raw/` |
 | 知识编译 | 两阶段（规划 → 逐页写入）：先「预览改动」看会新建/更新哪些页（只算不写），确认后「写入」；内容哈希幂等、失败零写入、断点续跑 |

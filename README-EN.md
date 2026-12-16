@@ -5,7 +5,7 @@
 </div>
 
 <div align="center">
-  <a href="https://github.com/Real-WangLe/dsh-WikiBrain"><img alt="version" src="https://img.shields.io/badge/version-0.1.0-2ea44f?style=for-the-badge" /></a>
+  <a href="https://github.com/Real-WangLe/dsh-WikiBrain"><img alt="version" src="https://img.shields.io/badge/version-0.1.1-2ea44f?style=for-the-badge" /></a>
   <a href="LICENSE"><img alt="license" src="https://img.shields.io/badge/license-MIT-3DA639?style=for-the-badge" /></a>
   <img alt="DSH plugin" src="https://img.shields.io/badge/DSH-plugin-4B8BBE?style=for-the-badge" />
   <img alt="node" src="https://img.shields.io/badge/node-%E2%89%A522.13-339933?style=for-the-badge&logo=node.js&logoColor=white" />
@@ -43,6 +43,7 @@ The idea follows the **LLM Wiki pattern** (Karpathy, Apr 2026) and the **Open Kn
 | Capability | What it does |
 |---|---|
 | Knowledge bases | First run is a "Get started" screen: just a name is enough to create a knowledge base. Settings lists every base under the root — click to switch, create another one, or delete one (double confirmation: type the name; the directory is removed permanently). **A fresh install ships a usable example knowledge base** ("LLM 通用知识库", ~350 compiled pages, seeded into `$DSH_HOME/wiki-brain/` once on install; never overwrites a same-named base; disable with `seedExample: false`); Settings lists every base — switch, create another, or delete one (double confirmation). The "Open offline demo" entry (`?demo=1`) additionally ships 33 front-end demo pages so the UI can be previewed when not signed in or when loading fails |
+| Layout | Resize the **Docs / Review / Settings** side panel by dragging its right border (default 372px, shrinking to fit the graph); the right-hand AI panel can also be resized (320–720px). Widths persist locally; double-click a handle to reset. The left navigation rail is fixed |
 | Model selection | Settings lists the providers and models configured in DSH; you can pin one **for the current knowledge base** (stored in `.wiki-brain/model.json`) or fall back to the DSH default. Your session default model is never touched |
 | Ingest from disk | "Import from this computer…" picks files or a whole folder and copies them into that base's `raw/` (same-name files are skipped, never overwritten) |
 | Compilation | Two phases (plan → write page by page): **Preview changes** shows what would be created/updated (a plan, nothing written), then **Write**; content-hash idempotency, zero writes on failure, resumable |

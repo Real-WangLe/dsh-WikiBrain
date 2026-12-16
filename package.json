@@ -1,6 +1,6 @@
 {
   "name": "@dsh-external/wiki-brain",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "DSH 插件：把资料编译成互链、可审计的 Markdown 知识库（LLM Wiki / OKF），带知识星图与带引用问答",
   "private": false,
   "type": "module",
