@@ -8,7 +8,6 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 
 import { createLlm } from '../lib/host/llm.js'
-import { createModelChannel } from '../lib/host/model-channel.js'
 
 // ---------------------------------------------------------------- 测试夹具
 
@@ -153,7 +152,7 @@ test('正常调用：汇编 text/usage、finish=stop、不设 purpose、透传 s
   assert.deepEqual(options.messages, [{ role: 'user', content: [{ type: 'text', text: '打个招呼' }] }])
   assert.equal('purpose' in options, false, '不应设 purpose')
   assert.ok(options.signal instanceof AbortSignal)
-  assert.equal(options.signal.aborted, true, '调用结束后应主动中止传输信号，避免悬挂请求占住网关')
+  assert.equal(options.signal.aborted, true, '调用结束后应主动中止传输信号，避免悬挂请求')
   assert.deepEqual(sleeps, [])
 })
 
@@ -797,95 +796,4 @@ test('采样温度：默认 0.2 传给宿主；传 null 关闭；显式值覆盖
 
   await createLlm({ llm, agentDefaultModel: sel, temperature: 0.7 }).call({ messages: [] })
   assert.equal(seen.at(-1).temperature, 0.7)
-})
-
-
-// ---------------------------------------------------------------- 模型通道（与 DSH 会话让行）
-
-test('模型通道：DSH 忙时交互式调用立即拒绝，不发起模型请求', async () => {
-  const llm = fakeLlm([textStream({ text: 'ok' })])
-  const channel = createModelChannel({ isDshBusy: () => true })
-  const client = createLlm({
-    llm,
-    agentDefaultModel: fakeModel(),
-    sleep: collectingSleep([]),
-    channel,
-  })
-  await assert.rejects(
-    client.call({ messages: [{ role: 'user', content: '你好' }], interactive: true }),
-    (err) => err.code === 'LLM_CHANNEL_BUSY' && err.retryable === true
-  )
-  assert.equal(llm.calls.length, 0, '被让行的调用不应打到宿主 llm.stream')
-  assert.deepEqual(channel.status(), { active: 0, waiting: 0 })
-})
-
-test('模型通道：调用结束后释放通道', async () => {
-  const llm = fakeLlm([textStream({ text: 'ok' })])
-  const channel = createModelChannel({ isDshBusy: () => false })
-  const client = createLlm({ llm, agentDefaultModel: fakeModel(), sleep: collectingSleep([]), channel })
-  const result = await client.call({ messages: [] })
-  assert.equal(result.text, 'ok')
-  assert.deepEqual(channel.status(), { active: 0, waiting: 0 })
-})
-
-test('模型通道：调用进行中 DSH 启动会话 → LLM_CHANNEL_YIELDED，且不在本调用内重试', async () => {
-  let busy = false
-  let listener = null
-  const channel = createModelChannel({
-    isDshBusy: () => busy,
-    subscribe: (fn) => {
-      listener = fn
-    },
-  })
-  let started = null
-  const llm = {
-    calls: [],
-    stream(options) {
-      this.calls.push(options)
-      return hang(options)
-    },
-  }
-  started = new Promise((resolve) => {
-    const originalStream = llm.stream.bind(llm)
-    llm.stream = (options) => {
-      const stream = originalStream(options)
-      resolve()
-      return stream
-    }
-  })
-  const client = createLlm({
-    llm,
-    agentDefaultModel: fakeModel(),
-    sleep: collectingSleep([]),
-    channel,
-  })
-  const pending = client.call({ messages: [], interactive: true })
-  await started
-  busy = true
-  listener()
-  await assert.rejects(pending, (err) => err.code === 'LLM_CHANNEL_YIELDED' && err.retryable === true)
-  assert.equal(llm.calls.length, 1, '让行后不应重试')
-  assert.deepEqual(channel.status(), { active: 0, waiting: 0 })
-})
-
-test('模型通道：后台调用在 DSH 忙时排队，DSH 空闲后自动继续', async () => {
-  let busy = true
-  let listener = null
-  const channel = createModelChannel({
-    isDshBusy: () => busy,
-    subscribe: (fn) => {
-      listener = fn
-    },
-  })
-  const llm = fakeLlm([textStream({ text: '排队后成功' })])
-  const client = createLlm({ llm, agentDefaultModel: fakeModel(), sleep: collectingSleep([]), channel })
-  const pending = client.call({ messages: [] })
-  await new Promise((resolve) => setTimeout(resolve, 0))
-  assert.equal(llm.calls.length, 0, 'DSH 忙时不应发起模型请求')
-  assert.equal(channel.status().waiting, 1)
-  busy = false
-  listener()
-  const result = await pending
-  assert.equal(result.text, '排队后成功')
-  assert.deepEqual(channel.status(), { active: 0, waiting: 0 })
 })

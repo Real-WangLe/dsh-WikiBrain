@@ -9,7 +9,7 @@
   <a href="LICENSE"><img alt="license" src="https://img.shields.io/badge/license-MIT-3DA639?style=for-the-badge" /></a>
   <img alt="DSH plugin" src="https://img.shields.io/badge/DSH-plugin-4B8BBE?style=for-the-badge" />
   <img alt="node" src="https://img.shields.io/badge/node-%E2%89%A522.13-339933?style=for-the-badge&logo=node.js&logoColor=white" />
-  <img alt="tests" src="https://img.shields.io/badge/tests-589%20passing-2ea44f?style=for-the-badge" />
+  <img alt="tests" src="https://img.shields.io/badge/tests-574%20passing-2ea44f?style=for-the-badge" />
 </div>
 
 <div align="center">
@@ -43,7 +43,7 @@ The idea follows the **LLM Wiki pattern** (Karpathy, Apr 2026) and the **Open Kn
 | Capability | What it does |
 |---|---|
 | Knowledge bases | First run is a "Get started" screen: just a name is enough to create a knowledge base. Settings lists every base under the root — click to switch, create another one, or delete one (double confirmation: type the name; the directory is removed permanently). **A fresh install ships a usable example knowledge base** ("LLM 通用知识库", ~350 compiled pages, seeded into `$DSH_HOME/wiki-brain/` once on install; never overwrites a same-named base; disable with `seedExample: false`); Settings lists every base — switch, create another, or delete one (double confirmation). The "Open offline demo" entry (`?demo=1`) additionally ships 33 front-end demo pages so the UI can be previewed when not signed in or when loading fails |
-| Model selection | Settings lists the providers and models configured in DSH; you can pin one **for the current knowledge base** (stored in `.wiki-brain/model.json`) or fall back to the DSH default. Your session default model is never touched. When the star map shares a model route with DSH conversations, **DSH conversations take priority**: no new star-map request starts while a DSH session is running, and an in-flight star-map request yields its channel; DSH Agent calls to wiki tools are not blocked |
+| Model selection | Settings lists the providers and models configured in DSH; you can pin one **for the current knowledge base** (stored in `.wiki-brain/model.json`) or fall back to the DSH default. Your session default model is never touched |
 | Ingest from disk | "Import from this computer…" picks files or a whole folder and copies them into that base's `raw/` (same-name files are skipped, never overwritten) |
 | Compilation | Two phases (plan → write page by page): **Preview changes** shows what would be created/updated (a plan, nothing written), then **Write**; content-hash idempotency, zero writes on failure, resumable |
 | Batch actions | In **Documents**: select several sources and run **batch preview / batch write** (one file at a time, keeps going on failure, summarised at the end). In **Review**: select-all, batch approval, batch ignore |
@@ -177,13 +177,13 @@ Works out of the box. To change it, override by `id` in the profile's `cordis.pa
 ```bash
 npm install
 npm run build:web        # esbuild: web/src → web/app.js (the built bundle is committed)
-npm test                 # unit tests (node:test, 589)
+npm test                 # unit tests (node:test, 574)
 npm run e2e              # headless Chrome + fixture API (fake API / fake model), 40 user flows (needs Chrome)
 node test/e2e/real.mjs   # real-stack e2e: real host + real API (only the LLM is faked); needs a sample base at examples/
 npm run eval             # prompt evaluation (5 suites / 60 cases; set WIKI_BRAIN_EVAL_BASE_URL for the endpoint)
 ```
 
-Status (2026-12-15, self-tested locally): unit **589/589**, fixture e2e **41/41**, real-stack e2e **10/10**, **mock eval 60/60**.
+Status (2026-12-16, self-tested locally): unit **574/574**, fixture e2e **41/41**, real-stack e2e **10/10**, **mock eval 60/60**.
 (The real-stack e2e flows and the example-base check need a sample knowledge base as input — drop one into
 `examples/sample-kb` to run them.)
 

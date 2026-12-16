@@ -121,7 +121,7 @@ function createFakeCtx({ services, record }) {
 }
 
 /** 造一套宿主服务 + 记录容器。 */
-function makeHost({ failPath = null, llmText = 'OK', agents = null } = {}) {
+function makeHost({ failPath = null, llmText = 'OK' } = {}) {
   const record = {
     logs: [],
     apiRoutes: [],
@@ -129,7 +129,6 @@ function makeHost({ failPath = null, llmText = 'OK', agents = null } = {}) {
     tools: [],
     disposers: [],
     disposed: [],
-    llmCalls: 0,
   };
   record.logger = createLogger(record);
 
@@ -157,7 +156,6 @@ function makeHost({ failPath = null, llmText = 'OK', agents = null } = {}) {
     },
     llm: {
       async *stream() {
-        record.llmCalls += 1;
         yield { type: 'text-delta', text: llmText };
         yield { type: 'usage', usage: { inputTokens: 1, outputTokens: 1 } };
         yield { type: 'finish', reason: { kind: 'stop' } };
@@ -169,7 +167,6 @@ function makeHost({ failPath = null, llmText = 'OK', agents = null } = {}) {
     agentDefaultModel: { currentSelection: () => FAKE_LLM_SELECTION },
     dshHomePath: (segment) => path.join(TMP_ROOT, 'dsh-home', segment),
   };
-  if (agents) services.agents = agents;
 
   const ctx = createFakeCtx({ services, record });
   contexts.push({ record, get disposers() { return record.disposers; } });
@@ -577,49 +574,4 @@ test('连接服务缺失：/api 路由不注册，但静态与工具仍装配', 
   assert.equal(record.apiRoutes.length, 0);
   assert.equal(record.staticRoutes.length, 1);
   assert.equal(record.tools.length, 6);
-});
-
-
-test('POST /ask：DSH Agent 正在跑时，星图交互式问答立即让行且不调用模型', async () => {
-  const root = await makeRoot();
-  const { ctx, record } = makeHost({ agents: { list: () => [{ status: 'running' }] } });
-  apply(ctx, { seedExample: false, root, kb: 'kb-mini' });
-  await waitForLoad(record);
-
-  const response = await call(record, '/ask', '/ask', {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ question: '显存打满怎么排查？' }),
-  });
-  assert.equal(response.status, 200);
-  const text = await response.text();
-  assert.match(text, /event: error/);
-  assert.match(text, /LLM_CHANNEL_BUSY/);
-  assert.match(text, /不抢占模型通道/);
-  assert.equal(record.llmCalls, 0, '让行时不应发起模型调用');
-});
-
-test('POST /ask：DSH Agent 自己通过 wiki_ask 提问时不被让行规则锁死', async () => {
-  const answerJson = JSON.stringify({
-    verdict: 'ok',
-    steps: [{ text: '先读错误码，再查散热与命中率。', cite: ['concept/kv-cache-full'] }],
-  });
-  const root = await makeRoot();
-  const agents = {
-    list: () => [{ status: 'running' }],
-    currentInitiator: () => ({ id: 'agent-1' }),
-  };
-  const { ctx, record } = makeHost({ llmText: answerJson, agents });
-  apply(ctx, { seedExample: false, root, kb: 'kb-mini' });
-  await waitForLoad(record);
-
-  const response = await call(record, '/ask', '/ask', {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ question: '显存打满怎么排查？' }),
-  });
-  assert.equal(response.status, 200);
-  const text = await response.text();
-  assert.match(text, /event: answer/);
-  assert.equal(record.llmCalls, 1, 'Agent 工具调用应绕过让行规则并正常调模型');
 });
