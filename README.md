@@ -5,7 +5,7 @@
 </div>
 
 <div align="center">
-  <a href="https://github.com/Real-WangLe/dsh-WikiBrain"><img alt="version" src="https://img.shields.io/badge/version-0.1.1-2ea44f?style=for-the-badge" /></a>
+  <a href="https://github.com/Real-WangLe/dsh-WikiBrain"><img alt="version" src="https://img.shields.io/badge/version-0.1.2-2ea44f?style=for-the-badge" /></a>
   <a href="LICENSE"><img alt="license" src="https://img.shields.io/badge/license-MIT-3DA639?style=for-the-badge" /></a>
   <img alt="DSH plugin" src="https://img.shields.io/badge/DSH-plugin-4B8BBE?style=for-the-badge" />
   <img alt="node" src="https://img.shields.io/badge/node-%E2%89%A522.13-339933?style=for-the-badge&logo=node.js&logoColor=white" />
