@@ -16,7 +16,7 @@ generated:
 verified:
   by: human:reviewer
   at: 2026-12-14T10:58:29+08:00
-x-wiki-brain-content-hash: sha256:163a0cc5dc9702cf9c5f468f22648be9fca2645e52fff734cadf79e35cdc4c14
+x-wiki-brain-content-hash: sha256:c4b8765f04d8ae825cb5a27d78d1c136ab387965508adf58837163feb16c0c0c
 sources:
   - id: moe-sparse-activation
     resource: /raw/03-arch-moe.md

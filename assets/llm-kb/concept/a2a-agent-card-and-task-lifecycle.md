@@ -15,7 +15,7 @@ generated:
 verified:
   by: human:reviewer
   at: 2026-12-14T13:54:46+08:00
-x-wiki-brain-content-hash: sha256:b90da57d37212c0992c19391b2b5b231cfbc949aecd8ef7cacc1c4a84528897d
+x-wiki-brain-content-hash: sha256:1f7efd04808458595a070f45c58a70f73e349dca2faa7d541104ca54deb23ad8
 sources:
   - id: agent-a2a
     resource: /raw/60-agent-a2a.md

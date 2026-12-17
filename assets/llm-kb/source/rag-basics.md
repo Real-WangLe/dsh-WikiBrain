@@ -14,7 +14,7 @@ generated:
 verified:
   by: human:reviewer
   at: 2026-12-14T14:00:52+08:00
-x-wiki-brain-content-hash: sha256:6f6a08dff3f2d2e2f0fb05450b79eb2e62d4e00a16b5958d63b7a67094f76fdf
+x-wiki-brain-content-hash: sha256:0827b763583afba6dc7ef1d24b2b20b17d3c2faabd64e0980df38209ea1ddeaa
 sources:
   - id: rag-basics
     resource: /raw/61-rag-basics.md

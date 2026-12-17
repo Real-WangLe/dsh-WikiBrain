@@ -19,7 +19,7 @@ verified:
     at: 2026-12-14T10:57:57+08:00
   - by: human:reviewer
     at: 2026-12-14T15:16:15+08:00
-x-wiki-brain-content-hash: sha256:f5b02baf8f8c9ff80c909245107ac12bee9054102ccc73a6858354d4425ddc3d
+x-wiki-brain-content-hash: sha256:8d5711f8de4f675820656e07bab681ba703e8413bb93d6039a30ce740a856fbc
 sources:
   - id: gpu-util-drop-case
     resource: /raw/86-case-gpu-utilization-drop.md

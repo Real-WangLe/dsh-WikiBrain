@@ -15,7 +15,7 @@ generated:
 verified:
   by: human:reviewer
   at: 2026-12-14T14:00:30+08:00
-x-wiki-brain-content-hash: sha256:c86ba1157990eb4f9f07c11d6d225b593bc04b06bf96074b71effac53394dbb5
+x-wiki-brain-content-hash: sha256:6303db2471ac8193f4f9b045162e284fd9253e7b92d1336dd53949594314f72d
 sources:
   - id: frontier-oversight
     resource: /raw/77-frontier-alignment-oversight.md

@@ -7,8 +7,10 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 import { readSeedState, seedExampleKb, SEED_ASSET_DIR } from '../lib/host/seed.js';
+import { computeContentHash, parsePage } from '../lib/host/wiki.js';
 
 /** 造一个最小示例库资产目录：index.md + 一页 + 一份 raw + manifest + 一份派生数据（不应被复制）。 */
 function makeAssets(t) {
@@ -120,4 +122,24 @@ test('配置关闭 / 资产缺失 / 非法库名：都不播种也不抛错', (t
 
 test('默认资产目录名与包内 assets 布局一致', () => {
   assert.equal(SEED_ASSET_DIR, 'llm-kb');
+});
+
+test('内置示例库：页面正文哈希与随包发布的哈希一致', () => {
+  const assetRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'assets', SEED_ASSET_DIR);
+  const dirs = ['source', 'entity', 'concept', 'procedure', 'case', 'overview'];
+  const stale = [];
+  let checked = 0;
+  for (const dir of dirs) {
+    const abs = path.join(assetRoot, dir);
+    if (!fs.existsSync(abs)) continue;
+    for (const name of fs.readdirSync(abs)) {
+      if (!name.endsWith('.md')) continue;
+      const rel = `${dir}/${name}`;
+      const page = parsePage(fs.readFileSync(path.join(abs, name), 'utf8'), { path: rel });
+      checked += 1;
+      if (!page.contentHash || page.contentHash !== computeContentHash(page.body)) stale.push(rel);
+    }
+  }
+  assert.ok(checked > 0, '没有扫描到内置示例库页面');
+  assert.deepEqual(stale, [], '示例库页面正文已变但 contentHash 未重算：' + stale.join(', '));
 });

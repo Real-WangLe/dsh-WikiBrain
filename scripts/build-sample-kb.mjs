@@ -12,6 +12,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { computeContentHash, parsePage } from '../lib/host/wiki.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const packageDir = path.resolve(here, '..');
@@ -100,6 +101,29 @@ for (const file of walk(target)) {
   }
 }
 
+// 术语清洗与复核人匿名化都会改动页面正文，而 x-wiki-brain-content-hash 校验的是正文。
+// 不重算的话，这些页面在别人首次安装后会立刻显示「正文被手工修改，原复核已失效」。
+let rehashed = 0;
+for (const file of walk(target)) {
+  if (!file.endsWith('.md')) continue;
+  const rel = path.relative(target, file).split(path.sep).join('/');
+  if (rel.startsWith('raw/')) continue;
+  const text = fs.readFileSync(file, 'utf8');
+  let page;
+  try {
+    page = parsePage(text, { path: rel });
+  } catch {
+    continue;
+  }
+  if (!page.contentHash) continue;
+  const nextHash = computeContentHash(page.body);
+  if (nextHash === page.contentHash) continue;
+  const updated = text.replace(/^x-wiki-brain-content-hash:[ \t]*.*$/m, `x-wiki-brain-content-hash: ${nextHash}`);
+  if (updated === text) continue;
+  fs.writeFileSync(file, updated);
+  rehashed += 1;
+}
+
 // 安全检查：资产里不允许出现本机绝对路径（页面 sources 里可能出现 /raw/xxx 是相对路径，不算）。
 const leaks = [];
 for (const file of walk(target)) {
@@ -111,4 +135,7 @@ if (leaks.length) fail(`资产里出现了本机路径：${leaks.slice(0, 5).joi
 
 console.log(`[build-sample-kb] ${source}`);
 console.log(`  → ${target}`);
-console.log(`  ${pages} 个页面文件、${raw} 份 raw 资料、约 ${(bytes / 1024 / 1024).toFixed(2)} MB（术语清洗 ${sanitized} 个文件）`);
+console.log(
+  `  ${pages} 个页面文件、${raw} 份 raw 资料、约 ${(bytes / 1024 / 1024).toFixed(2)} MB` +
+    `（术语清洗 ${sanitized} 个文件，重算正文哈希 ${rehashed} 个页面）`,
+);

@@ -16,7 +16,7 @@ generated:
 verified:
   by: human:reviewer
   at: 2026-12-14T15:16:13+08:00
-x-wiki-brain-content-hash: sha256:0492ea08695e4aa5d79882181edd720c6a084e9353c5718a930a12b8557037f5
+x-wiki-brain-content-hash: sha256:9086a6b4176d467e2300d77334ea2f02d8ce154f57a5887730d649a656fba27a
 sources:
   - id: pretrain-loss-spike-case
     resource: /raw/84-case-pretrain-loss-spike.md

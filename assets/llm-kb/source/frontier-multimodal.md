@@ -15,7 +15,7 @@ generated:
 verified:
   by: human:reviewer
   at: 2026-12-14T14:00:25+08:00
-x-wiki-brain-content-hash: sha256:d61c05f12f918e04c3a0e4014c9e56614085e6aa5651f7c2aa5d9cceb94f09c1
+x-wiki-brain-content-hash: sha256:70f3034767400191b0ed0a62e5f34a20bd8a56ebf6afb4d1dc41ee096110db0f
 sources:
   - id: frontier-multimodal
     resource: /raw/72-frontier-multimodal.md
