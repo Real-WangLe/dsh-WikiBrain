@@ -91,6 +91,7 @@ The plugin reuses the model already configured in that profile, so **no key is n
 
 > Repository: **https://github.com/Real-WangLe/dsh-WikiBrain** (repo name `dsh-WikiBrain`; the plugin
 > package name is `@dsh-external/wiki-brain` — the two differ on purpose).
+> The plugin is **not published to npm**; install it from the GitHub repository (or a local folder).
 
 ### Option 1 — install from GitHub (recommended)
 
@@ -179,7 +180,7 @@ Works out of the box. To change it, override by `id` in the profile's `cordis.pa
 npm install
 npm run build:web        # esbuild: web/src → web/app.js (the built bundle is committed)
 npm test                 # unit tests (node:test, 575)
-npm run e2e              # headless Chrome + fixture API (fake API / fake model), 40 user flows (needs Chrome)
+npm run e2e              # headless Chrome + fixture API (fake API / fake model), 41 user flows (needs Chrome)
 node test/e2e/real.mjs   # real-stack e2e: real host + real API (only the LLM is faked); needs a sample base at examples/
 npm run eval             # prompt evaluation (5 suites / 60 cases; set WIKI_BRAIN_EVAL_BASE_URL for the endpoint)
 ```
@@ -196,7 +197,7 @@ GitHub Actions (`.github/workflows/tests.yml`) runs the unit tests on push / PR;
 
 - Single user, local, loopback only — no permissions or collaboration.
 - Keyword retrieval (FTS5 trigram + one-hop graph expansion), not vector search.
-- No OCR for scanned PDFs, no drop-a-folder auto-compile, not on npm, no mobile layout.
+- No OCR for scanned PDFs, no drop-a-folder auto-compile, no mobile layout.
 - Import is a **copy**: same-name files are skipped (never overwritten); 20 MB per file.
 - Palettes: 3 built-in + up to 6 custom schemes; the colour lab targets desktop and is not tuned for mobile.
 

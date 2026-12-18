@@ -88,6 +88,7 @@
 
 > 仓库：**https://github.com/Real-WangLe/dsh-WikiBrain**（仓库名 `dsh-WikiBrain`；插件包名仍是
 > `@dsh-external/wiki-brain`，两者不一致是正常的）。
+> 插件**不发布 npm 包**，只通过 GitHub 仓库（或本地文件夹）安装。
 
 ### 方式一：从 GitHub 安装（推荐）
 
@@ -192,7 +193,7 @@ GitHub Actions（`.github/workflows/tests.yml`）在 push / PR 时自动跑单�
 
 - 单用户、本机、回环地址：不做权限与协作。
 - 检索是关键词（FTS5 trigram + 一跳图扩展），不是向量检索。
-- 扫描件 PDF 的 OCR、文件夹自动触发编译、npm 发布、移动端适配都还没做。
+- 扫描件 PDF 的 OCR、文件夹自动触发编译、移动端适配都还没做。
 - 导入是**复制**语义：同名文件一律跳过（不覆盖）；单文件 ≤ 20 MB。
 - 配色方案：内置 3 套 + 自建最多 6 套；调色盘按桌面端设计，移动端未专门适配。
 
