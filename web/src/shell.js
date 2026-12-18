@@ -25,6 +25,10 @@ const STAT_DEFS = [
 /** 顶部「待复核」的口径说明（tooltip / aria-label）。 */
 export const FOR_REVIEW_HINT = '待复核（未复核 + 已过期 + 复核失效，不含有矛盾的页面）';
 
+/** 顶部「连线」的口径说明：统计的是关系总数，星图默认画的是降密主干。 */
+export const EDGES_HINT =
+  '知识库引用关系总数（双向各计一条）；星图默认只显示主干，点工具栏「全部关系」看全量';
+
 const NAV_TITLES = { import: '资料', review: '待确认', settings: '设置' };
 
 // ── 面板宽度（本地偏好，存 localStorage） ─────────────────────────────
@@ -98,6 +102,7 @@ export function createShell({
       rotate: document.querySelector('[data-act="rotate"]'),
       reset: document.querySelector('[data-act="reset"]'),
       labels: document.querySelector('[data-act="labels"]'),
+      links: document.querySelector('[data-act="links"]'),
       palette: document.querySelector('[data-act="palette"]'),
       paletteLab: document.querySelector('[data-act="palette-lab"]'),
       dim3: document.querySelector('[data-dim="3"]'),
@@ -442,8 +447,13 @@ export function createShell({
     for (const [key, label, className] of STAT_DEFS) {
       const stat = el('div', className ? `stat ${className}` : 'stat');
       const dt = el('dt', null, label);
-      const dd = el('dd', null, String(key === 'unverified' ? forReviewCount(counts) : key === 'types' ? typeCount() : (counts[key] ?? 0)));
+      const value = String(key === 'unverified' ? forReviewCount(counts) : key === 'types' ? typeCount() : (counts[key] ?? 0));
+      const dd = el('dd', null, value);
       dd.dataset.stat = key;
+      if (key === 'edges') {
+        dd.title = EDGES_HINT;
+        dd.setAttribute('aria-label', `连线 ${value}：${EDGES_HINT}`);
+      }
       stat.append(dt, dd);
       els.hudStats.append(stat);
     }
@@ -869,9 +879,10 @@ export function createShell({
     return paletteMenuOpen;
   }
 
-  function setToolState({ rotate, labels, dim, palette: scheme, labOpen }) {
+  function setToolState({ rotate, labels, links, dim, palette: scheme, labOpen }) {
     if (rotate != null) setPressed(els.tools.rotate, rotate);
     if (labels != null) setPressed(els.tools.labels, labels);
+    if (links != null) setPressed(els.tools.links, links);
     if (scheme != null) setPalette(scheme);
     if (labOpen != null) setLabState(labOpen);
     if (dim != null) {
@@ -924,6 +935,7 @@ export function createShell({
   els.tools.rotate.addEventListener('click', () => onTool?.('rotate'));
   els.tools.reset.addEventListener('click', () => onTool?.('reset'));
   els.tools.labels.addEventListener('click', () => onTool?.('labels'));
+  els.tools.links.addEventListener('click', () => onTool?.('links'));
   els.tools.palette?.addEventListener('click', () => onTool?.('palette'));
   els.tools.paletteLab?.addEventListener('click', () => onTool?.('palette-lab'));
   els.paletteNew?.addEventListener('click', () => onSchemeNew?.());

@@ -212,6 +212,10 @@ async function flowFirstPaint(ctx) {
       mode: wikiBrain.mode,
       nodes: wikiBrain.graph.nodeCount,
       links: wikiBrain.graph.links.length,
+      edgeCount: wikiBrain.graph.edgeCount,
+      pairCount: wikiBrain.graph.pairCount,
+      backboneCount: wikiBrain.graph.backboneCount,
+      showAll: wikiBrain.graph.showAll,
       labels: wikiBrain.graph.labelCount,
       types: [...new Set(wikiBrain.nodes.map((node) => node.type))],
       legend: [...document.querySelectorAll('#legend button[data-type]')].map((button) => button.dataset.type),
@@ -231,7 +235,11 @@ async function flowFirstPaint(ctx) {
 
   assertEqual(info.mode, 'api', '默认应走真 API');
   assertEqual(info.nodes, BASELINE.pages, '星图节点数与示例库不一致');
-  assertEqual(info.links, BASELINE.edges, '星图连线数与示例库不一致');
+  // 顶部「连线」= 关系总数；默认视图只画降密后的主干（双向合并 + 2 跳骨架）。
+  assertEqual(info.edgeCount, BASELINE.edges, '星图关系总数与示例库不一致');
+  assertEqual(info.links, info.backboneCount, '默认视图应只画主干连线');
+  assertEqual(info.showAll, false, '默认不应处于「全部关系」状态');
+  assert(info.links <= info.edgeCount, '主干线数不应超过关系总数');
   assert(info.labels > 0, '画布上没有标签');
   assert(info.canvas && info.canvas.width > 100, '星图画布没有渲染');
   assertEqual(info.kbTitle, '示例知识库', '顶部知识库名不对');
@@ -240,7 +248,7 @@ async function flowFirstPaint(ctx) {
   assertEqual(info.legend.length, info.types.length, '图例类型数与图里类型数不一致');
   for (const id of info.types) assert(info.legend.includes(id), '图例缺少类型 ' + id);
   assertEqual(info.stats.pages, info.nodes, '顶部「页面」与图节点数不一致');
-  assertEqual(info.stats.edges, info.links, '顶部「连线」与图边数不一致');
+  assertEqual(info.stats.edges, info.edgeCount, '顶部「连线」与关系总数不一致');
   assertEqual(info.stats.types, info.types.length, '顶部「类型」与图里类型数不一致');
   assertEqual(info.stats.verified, info.lamps.green, '顶部「已复核」与绿灯数不一致');
   // 顶部「待复核」与图例口径一致：只数黄灯（byLamp.yellow），红灯页（有矛盾）不计入（F2 修复）。

@@ -172,6 +172,10 @@ async function flowGraph(ctx) {
       mode: wikiBrain.mode,
       nodeCount: wikiBrain.graph.nodeCount,
       linkCount: wikiBrain.graph.links.length,
+      edgeCount: wikiBrain.graph.edgeCount,
+      pairCount: wikiBrain.graph.pairCount,
+      backboneCount: wikiBrain.graph.backboneCount,
+      showAll: wikiBrain.graph.showAll,
       labelCount: wikiBrain.graph.labelCount,
       typeIds,
       stats,
@@ -195,7 +199,12 @@ async function flowGraph(ctx) {
 
   // 顶部计数 vs 图与图例
   assertEqual(info.stats.pages, info.nodeCount, '顶部「页面」与图节点数不一致');
-  assertEqual(info.stats.edges, info.linkCount, '顶部「连线」与图边数不一致');
+  // 顶部「连线」= 知识库关系总数（graph.edges 有向边）；默认画的是降密后的主干，二者不再相等。
+  assertEqual(info.stats.edges, info.edgeCount, '顶部「连线」与关系总数不一致');
+  assertEqual(info.linkCount, info.backboneCount, '默认视图应只画主干连线');
+  assertEqual(info.showAll, false, '默认不应处于「全部关系」状态');
+  assert(info.linkCount < info.edgeCount, `默认主干没有降密：可见 ${info.linkCount} / 总共 ${info.edgeCount}`);
+  assert(info.backboneCount <= info.pairCount && info.pairCount <= info.edgeCount, '主干/无向对/有向边计数关系不对');
   // 主题已退役：图例与顶部统计都改按「页面类型」（Case/Concept/Entity/Procedure/Overview/Source）。
   assertEqual(info.stats.types, info.typeIds.length, '顶部「类型」与图里不同类型数不一致');
   assertEqual(info.legendTypes.length, info.typeIds.length, '图例里的类型数与图里不同类型数不一致');
@@ -854,6 +863,70 @@ async function flowViews(ctx) {
   await page.click('[data-act="labels"]');
   await page.waitForFunction(() => wikiBrain.graph.labels === true, { timeout: 5000 });
   await page.waitForFunction(() => document.querySelectorAll('#labels .lbl').length > 0, { timeout: 5000 });
+
+  // 降密：全部关系开关 → 全量无向线；再关 → 主干；选中页面 → 临时展开它的全部原关系。
+  const densityBefore = await page.evaluate(() => ({
+    links: wikiBrain.graph.links.length,
+    pairs: wikiBrain.graph.pairCount,
+    backbone: wikiBrain.graph.backboneCount,
+    edgeCount: wikiBrain.graph.edgeCount,
+  }));
+  assertEqual(densityBefore.links, densityBefore.backbone, '打开「全部关系」前应只画主干');
+  assert(densityBefore.links < densityBefore.pairs, '默认主干没有降密（可见线应少于全部无向对）');
+  await page.click('[data-act="links"]');
+  await page.waitForFunction(() => wikiBrain.graph.showAll === true, { timeout: 5000 });
+  const densityAll = await page.evaluate(() => ({
+    links: wikiBrain.graph.links.length,
+    pairs: wikiBrain.graph.pairCount,
+    pressed: document.querySelector('[data-act="links"]').getAttribute('aria-pressed'),
+    title: document.querySelector('[data-act="links"]')?.getAttribute('title') || '',
+  }));
+  assertEqual(densityAll.links, densityAll.pairs, '「全部关系」应画出全部无向线');
+  assertEqual(densityAll.pressed, 'true', '「全部关系」按钮没有按下');
+  assert(/亮线|互链/.test(densityAll.title), '「全部关系」按钮缺少互链/单向说明：' + densityAll.title);
+  await delay(350);
+  await ctx.shot('05-links-all.png');
+  await page.click('[data-act="links"]');
+  await page.waitForFunction(() => wikiBrain.graph.showAll === false, { timeout: 5000 });
+  const densityBack = await page.evaluate(() => ({
+    links: wikiBrain.graph.links.length,
+    pressed: document.querySelector('[data-act="links"]').getAttribute('aria-pressed'),
+  }));
+  assertEqual(densityBack.links, densityBefore.backbone, '关闭「全部关系」后没有回到主干');
+  assertEqual(densityBack.pressed, 'false', '「全部关系」按钮没有取消按下');
+
+  // 选中一个带隐藏边的页面：可见线应临时补齐它的全部原关系；关掉详情后收回。
+  const hiddenPair = await page.evaluate(() => {
+    const pair = wikiBrain.graph.pairs.find((item) => !item.backbone);
+    return pair ? { source: pair.source, target: pair.target } : null;
+  });
+  assert(hiddenPair, '夹具里没有可展开的隐藏边');
+  await page.evaluate((id) => wikiBrain.openPage(id), hiddenPair.source);
+  await page.waitForFunction(() => wikiBrain.detail.isOpen(), { timeout: 8000 });
+  const reveal = await page.evaluate(() => {
+    const selected = wikiBrain.selectedId;
+    const links = wikiBrain.graph.links;
+    const incident = wikiBrain.graph.pairs.filter((pair) => pair.source === selected || pair.target === selected);
+    const hiddenIncident = incident.filter((pair) => !pair.backbone);
+    return {
+      selected,
+      incident: incident.length,
+      hiddenIncident: hiddenIncident.length,
+      visibleIncident: incident.filter((pair) => links.includes(pair)).length,
+      links: links.length,
+      backbone: wikiBrain.graph.backboneCount,
+    };
+  });
+  assertEqual(reveal.selected, hiddenPair.source, '选中页面不对');
+  assert(reveal.hiddenIncident > 0, '选中页面没有隐藏边可展开（夹具前提不成立）');
+  assertEqual(reveal.visibleIncident, reveal.incident, '选中页面的原关系没有全部展开');
+  assertEqual(reveal.links, reveal.backbone + reveal.hiddenIncident, '选中后可见线数不等于主干 + 该页隐藏边');
+  await delay(350);
+  await ctx.shot('05-links-focus.png');
+  await page.evaluate(() => wikiBrain.closeDetail());
+  await page.waitForFunction(() => wikiBrain.selectedId === null, { timeout: 5000 });
+  const collapsed = await page.evaluate(() => wikiBrain.graph.links.length);
+  assertEqual(collapsed, densityBefore.backbone, '关闭详情后隐藏边没有收回');
 
   assertNoConsoleErrors(errors);
 }

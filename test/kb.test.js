@@ -177,7 +177,16 @@ test('load()：Graph 形状符合 §3.4，坐标/度数/信任字段齐全', asy
   assert.equal(conflict.reason, '复位后是否需要重新自检');
 
   assert.equal(graph.edges.length, 13);
-  assert.deepEqual(Object.keys(graph.edges[0]).sort(), ['kind', 'source', 'target']);
+  assert.deepEqual(Object.keys(graph.edges[0]).sort(), ['backbone', 'kind', 'source', 'target', 'weight']);
+  for (const edge of graph.edges) {
+    assert.equal(typeof edge.weight, 'number', `${edge.source}→${edge.target} 的 weight 应为数字`);
+    assert.ok(Number.isFinite(edge.weight), `${edge.source}→${edge.target} 的 weight 应为有限数`);
+    assert.equal(typeof edge.backbone, 'boolean', `${edge.source}→${edge.target} 的 backbone 应为布尔`);
+  }
+  assert.ok(
+    graph.edges.some((edge) => edge.backbone === true),
+    '默认主干至少应保留一部分边',
+  );
   assert.ok(
     graph.edges.some(
       (edge) => edge.source === 'case/incident-2026-0101' && edge.target === 'source/serving-notes' && edge.kind === 'source'

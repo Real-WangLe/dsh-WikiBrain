@@ -51,7 +51,7 @@ The idea follows the **LLM Wiki pattern** (Karpathy, Apr 2026) and the **Open Kn
 | Human review | Only humans write review records; if the body is edited later the content hash no longer matches, so the review expires and the lamp turns yellow |
 | Conflict marking | Contradictions between pages are recorded in frontmatter, shown as a red ring plus a side-by-side quote card |
 | Cited answers | Retrieve → answer step by step, each step with clickable citations; evidence first, answer second (two-phase SSE); refuses when sources are missing or retrieval is empty. Follow-ups carry the last few Q&A rounds (8–64, default 16, configurable in settings) as background only |
-| Star map | 3D / 2D; **layout follows the links between pages** (related pages sit close together — no per-type regions), evenly spread over the sphere with no holes; coloured by page type (case / concept / entity / procedure / overview / source); clicking a legend chip dims the other types and frames that type in view; label levels, keyboard accessible; pages used as evidence light up while the rest dim |
+| Star map | 3D / 2D; **layout follows the links between pages** (related pages sit close together — no per-type regions), evenly spread over the sphere with no holes; coloured by page type (case / concept / entity / procedure / overview / source); **density reduction by default** — mutual links collapse into one bright line, one-way weak links are hidden when a ≤2-hop visible path exists; all mutual links are kept and every page keeps ≥2 visible edges; use **All relations** in the toolbar for the full set, or select / hover a page to expand all of its relations; clicking a legend chip dims the other types and frames that type in view; label levels, keyboard accessible; pages used as evidence light up while the rest dim |
 | Colours & appearance | Three built-in palettes **A / B / C**, switched from the **"Colour" menu** in the toolbar (opens upwards), plus **your own schemes** (up to 6 custom ones). The **colour lab** tunes 8 colours (6 page types + conflict + selection) with live preview and **Save scheme** (replaces the current scheme); built-in schemes can be **reset to default**, custom ones deleted. A separate **type-cohesion slider** (0 = layout purely by links, higher = same-type pages cluster more) is stored per knowledge base |
 | Page detail | Sanitised Markdown (DOMPurify allow-list), out/in links, footnote provenance, history + line diff, rollback, retire, delete/restore |
 | Review queue | Click an item to read its body in the **document panel** on the right and mark it reviewed right there (the reviewer name is asked once, then one click is enough); the row-level **Review** button also verifies directly. Batch review / batch ignore **skip pages with page conflicts by default** and say so. **Deep check** samples by page type, only suggests fixes, and can copy a ready-to-paste fix instruction for an Agent |
@@ -179,13 +179,13 @@ Works out of the box. To change it, override by `id` in the profile's `cordis.pa
 ```bash
 npm install
 npm run build:web        # esbuild: web/src → web/app.js (the built bundle is committed)
-npm test                 # unit tests (node:test, 575)
+npm test                 # unit tests (node:test, 582)
 npm run e2e              # headless Chrome + fixture API (fake API / fake model), 41 user flows (needs Chrome)
 node test/e2e/real.mjs   # real-stack e2e: real host + real API (only the LLM is faked); needs a sample base at examples/
 npm run eval             # prompt evaluation (5 suites / 60 cases; set WIKI_BRAIN_EVAL_BASE_URL for the endpoint)
 ```
 
-Status (2026-12-17, self-tested locally): unit **575/575**, fixture e2e **41/41**, real-stack e2e **10/10**, **mock eval 60/60**.
+Status (2026-12-18, self-tested locally): unit **582/582**, fixture e2e **41/41**, real-stack e2e **10/10**, **mock eval 60/60**.
 GitHub Actions (`.github/workflows/tests.yml`) runs the unit tests on push / PR; the badge reflects the real status.
 (The real-stack e2e flows and the example-base check need a sample knowledge base as input — drop one into
 `examples/sample-kb` to run them.)

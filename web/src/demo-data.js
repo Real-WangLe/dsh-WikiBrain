@@ -16,6 +16,8 @@ export const DEMO_KB = {
 import { TYPE_LABELS } from './util.js';
 // 布局算法与服务端共用同一份纯函数（lib/host/layout-core.js），保证 demo 与真栈观感一致。
 import { layoutPositions } from '../../lib/host/layout-core.js';
+// 连线降密与服务端共用同一份纯函数（lib/host/graph-density.js）：默认主干 / 全部关系的口径一致。
+import { analyzeGraphDensity } from '../../lib/host/graph-density.js';
 
 export { TYPE_LABELS };
 
@@ -1082,7 +1084,18 @@ function sourcePageIds(page) {
 
 /** 计算图谱（§3.4）。每次调用都从当前内存页面重算，写操作后自动反映。 */
 export function demoGraph(db) {
-  const edges = demoEdges(db);
+  // 与真栈 buildGraph 一样：给边补 weight / backbone，前端默认只画 2 跳主干。
+  const sourcesById = new Map(
+    db.pages.map((page) => [page.id, (page.sources ?? []).map((source) => source.resource).filter(Boolean)]),
+  );
+  const mentionsById = new Map(
+    db.pages.map((page) => {
+      const counts = new Map();
+      for (const target of page.linkIds ?? []) counts.set(target, (counts.get(target) ?? 0) + 1);
+      return [page.id, counts];
+    }),
+  );
+  const edges = analyzeGraphDensity(demoEdges(db), { sourcesById, mentionsById }).edges;
 
   const inDeg = new Map(db.pages.map((p) => [p.id, 0]));
   const outDeg = new Map(db.pages.map((p) => [p.id, 0]));

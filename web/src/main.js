@@ -127,6 +127,8 @@ const state = {
   lit: new Set(),
   isolated: null,
   labels: true,
+  /** 是否显示全部关系（默认 false = 只画降密后的主干；与标签/2D/自转一样不持久化）。 */
+  showAllLinks: false,
   dim: 3,
   rotate: !reducedMotion,
   unauthorized: false,
@@ -910,6 +912,15 @@ function handleTool(tool, value) {
     state.labels = !state.labels;
     graphView.setLabels(state.labels);
     shell.setToolState({ labels: state.labels });
+  } else if (tool === 'links') {
+    state.showAllLinks = !state.showAllLinks;
+    state.showAllLinks = graphView.setShowAll(state.showAllLinks);
+    shell.setToolState({ links: state.showAllLinks });
+    shell.announce(
+      state.showAllLinks
+        ? `已显示全部关系（${graphView.pairCount} 条无向线）`
+        : `已切回主干关系（${graphView.backboneCount} 条）`,
+    );
   } else if (tool === 'palette') {
     // 配色按钮 = 上拉方案菜单的触发器（与调色盘互斥：开菜单先关调色盘）。
     const opened = shell.togglePaletteMenu();
@@ -933,12 +944,14 @@ function handleTool(tool, value) {
     state.selectedId = null;
     state.activeNodeId = null;
     state.labels = true;
+    state.showAllLinks = false;
     graphView.setIsolated(null);
     graphView.setLit([]);
     graphView.setSelected(null);
     graphView.setLabels(true);
+    graphView.setShowAll(false);
     shell.setLegendState(null);
-    shell.setToolState({ labels: true });
+    shell.setToolState({ labels: true, links: false });
     detail.close({ silent: true });
     shell.setActiveNode(null);
     graphView.resetView();
@@ -1063,7 +1076,7 @@ async function boot() {
     shell.renderStatus({ ...status, demo });
     shell.renderGraph(graph);
     graphView.setData(graph);
-    shell.setToolState({ rotate: graphView.rotate, labels: true, dim: 3, palette: state.palette });
+    shell.setToolState({ rotate: graphView.rotate, labels: true, links: state.showAllLinks, dim: 3, palette: state.palette });
     shell.ready();
 
     const first = state.nodes[0];

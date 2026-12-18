@@ -20,6 +20,7 @@ import {
   conflictColor,
   accentColor,
 } from './util.js';
+import { ensureGraphDensity, groupGraphEdges } from '../../lib/host/graph-density.js';
 
 const BACKGROUND = '#070C13';
 // 选中 / 高亮描边色跟配色方案走：冰河=琥珀 #FFC53D，炉火/双极=冰白（见 util.js ACCENT_COLORS，
@@ -33,6 +34,10 @@ const DEPRECATED_COLOR = new THREE.Color('#556273');
 const LINK_BASE = new THREE.Color('#84A2C0');
 const LINK_HOT = new THREE.Color('#BFF3FF');
 const LINK_MID = new THREE.Color('#5FC6E0');
+// 默认（无选中 / 无点亮 / 无隔离）时连线的亮度：互链更亮，单向更暗。
+// 数值是写进顶点色的缩放系数（与旧版统一用 0.1 的基线同一套视觉权重）。
+const LINK_MUTUAL_SCALE = 0.16;
+const LINK_ONE_WAY_SCALE = 0.08;
 
 /** 节点着色器：aSize 是「参考距离下的像素直径」，uReference 让远近缩放可控。 */
 const POINT_VERT = `
@@ -109,7 +114,14 @@ export function createGraphView({ mount, labelLayer, onNodeClick, onBackgroundCl
   const conflictRingTex = ringTexture({ lineWidth: 3.8, blur: 5 });
   let byId = new Map();
   let nodes = [];
+  /** 当前可见（默认主干 + 焦点展开）的无向连线。 */
   let links = [];
+  /** 全量无向连线（双向互链已合并）；每条带 weight / backbone / mutual。 */
+  let allPairs = [];
+  /** 全量有向边（原始 graph.edges，带 weight / backbone），只用于计数与判断。 */
+  let allEdges = [];
+  /** 「显示全部关系」开关；默认关（只画 2 跳主干）。 */
+  let showAllPairs = false;
   let hubs = new Set();
   let selectedId = null;
   let lit = new Set();
@@ -277,7 +289,7 @@ export function createGraphView({ mount, labelLayer, onNodeClick, onBackgroundCl
   let nodePositions = null;
   let linkPositions = null;
 
-  function rebuildGeometry() {
+  function rebuildNodeGeometry() {
     const count = nodes.length;
     const positions = new Float32Array(count * 3);
     const colors = new Float32Array(count * 3);
@@ -306,7 +318,10 @@ export function createGraphView({ mount, labelLayer, onNodeClick, onBackgroundCl
     }
     const alphaTargets = new Float32Array(count);
     nodeBuffers = { positions, colors, sizes, alphas, alphaTargets, baseColors: new Float32Array(count * 3) };
+  }
 
+  /** 只重建连线缓冲（悬停 / 选中展开隐藏边、切换「全部关系」时用；节点缓冲不动）。 */
+  function rebuildLinkGeometry() {
     const edgeCount = links.length;
     const linkPos = new Float32Array(edgeCount * 6);
     const linkCol = new Float32Array(edgeCount * 6);
@@ -332,6 +347,39 @@ export function createGraphView({ mount, labelLayer, onNodeClick, onBackgroundCl
       scales: new Float32Array(edgeCount).fill(1),
       scaleTargets: new Float32Array(edgeCount).fill(1),
     };
+  }
+
+  function rebuildGeometry() {
+    rebuildNodeGeometry();
+    rebuildLinkGeometry();
+  }
+
+  // ── 连线可见集（降密） ──
+  //
+  // 默认只画 backbone（2 跳骨架，双向互链全部保留；单向弱边若已有 ≤2 跳路径则隐藏）。
+  // 选中 / 悬停某个页面时，把它的**全部原始关系**临时加入可见集（含隐藏的单向边）；
+  // 「全部关系」开关打开时回到全量无向线（1280 对；数据层的 1942 条有向边仍在 graph.edges 里）。
+  function computeVisibleLinks() {
+    if (showAllPairs) return allPairs;
+    const focus = selectedId || hovered?.id || null;
+    if (!focus) return allPairs.filter((pair) => pair.backbone);
+    return allPairs.filter((pair) => pair.backbone || pair.source === focus || pair.target === focus);
+  }
+
+  /** 与当前 links 比较；变了就只重建连线缓冲。返回是否变过。 */
+  function syncVisibleLinks() {
+    const next = computeVisibleLinks();
+    if (next.length === links.length && next.every((pair, index) => pair === links[index])) return false;
+    links = next;
+    if (nodeBuffers) rebuildLinkGeometry();
+    return true;
+  }
+
+  /** 可见集变化后刷新视觉（变了就不做 260ms 补间，避免新缓冲从满亮度闪一下）。 */
+  function refreshAfterVisibilityChange() {
+    const changed = syncVisibleLinks();
+    applyVisualState({ tween: !changed });
+    return changed;
   }
 
   /** 写回节点位置（2D 压平 / 3D 还原）。 */
@@ -442,15 +490,18 @@ export function createGraphView({ mount, labelLayer, onNodeClick, onBackgroundCl
     }
     if (linkBuffers) {
       const { baseColors, scaleTargets } = linkBuffers;
+      const focusId = selectedId || hovered?.id || null;
       links.forEach((link, index) => {
         const a = link.source.id ?? link.source;
         const b = link.target.id ?? link.target;
+        // 默认层级：互链亮、单向暗（数值是写进顶点色的缩放系数）。
+        const baseScale = link.mutual ? LINK_MUTUAL_SCALE : LINK_ONE_WAY_SCALE;
         let color = LINK_BASE;
-        let scale = 0.1;
+        let scale = baseScale;
         if (selectedId) {
           const related = a === selectedId || b === selectedId;
           color = related ? LINK_HOT : LINK_BASE;
-          scale = related ? 1 : 0.08;
+          scale = related ? 1 : 0.05;
         } else if (isolated) {
           const inA = byId.get(a)?.type === isolated;
           const inB = byId.get(b)?.type === isolated;
@@ -459,7 +510,12 @@ export function createGraphView({ mount, labelLayer, onNodeClick, onBackgroundCl
           const hot = lit.has(a) && lit.has(b);
           const mid = lit.has(a) || lit.has(b);
           color = hot ? LINK_HOT : mid ? LINK_MID : LINK_BASE;
-          scale = hot ? 1 : mid ? 0.75 : 0.16;
+          scale = hot ? 1 : mid ? 0.75 : baseScale;
+        } else if (focusId) {
+          // 悬停展开：该页面的全部关系（含刚展开的隐藏边）亮起来，其余维持基础层级。
+          const related = a === focusId || b === focusId;
+          color = related ? LINK_MID : LINK_BASE;
+          scale = related ? 0.7 : baseScale;
         }
         for (let k = 0; k < 2; k += 1) {
           baseColors[(index * 2 + k) * 3] = color.r;
@@ -641,10 +697,15 @@ export function createGraphView({ mount, labelLayer, onNodeClick, onBackgroundCl
       element.remove();
       labelEls.delete(id);
     }
-    links = (graph.edges || []).map((edge) => ({ ...edge }));
+    // 降密：双向互链合并成一条无向线；默认只画 2 跳主干（weight / backbone 由后端算好；
+    // 旧 graph.json / 夹具缺字段时用同一份纯函数兜底，至少按互链 + 共同邻居算）。
+    allEdges = ensureGraphDensity(graph.edges || []);
+    allPairs = groupGraphEdges(allEdges);
+    links = computeVisibleLinks();
     controls.minDistance = sceneRadius * 0.8;
     controls.maxDistance = sceneRadius * 6;
-    Graph.graphData({ nodes: [...nodes], links: [...links] });
+    // 内部 ForceGraph 的 links 只作数据占位（linkVisibility(false)，实际线由我们的缓冲画）。
+    Graph.graphData({ nodes: [...nodes], links: allPairs.map((pair) => ({ source: pair.source, target: pair.target })) });
     rebuildGeometry();
     applyVisualState({ tween: false });
     scheduleLabelRefresh();
@@ -840,7 +901,8 @@ export function createGraphView({ mount, labelLayer, onNodeClick, onBackgroundCl
       if (next !== (hovered?.id || null)) {
         hovered = node;
         mount.style.cursor = node ? 'pointer' : 'grab';
-        applyVisualState();
+        // 悬停会临时展开该页面的全部关系（含默认隐藏的弱边），可见集可能变化。
+        refreshAfterVisibilityChange();
       }
       if (node && lastPointer) {
         tooltip.hidden = false;
@@ -856,16 +918,18 @@ export function createGraphView({ mount, labelLayer, onNodeClick, onBackgroundCl
     hovered = null;
     tooltip.hidden = true;
     mount.style.cursor = 'grab';
-    applyVisualState();
+    refreshAfterVisibilityChange();
   });
   // 兜底：指针在窗口外松开 / 窗口失焦时，别让「按下中」的状态粘住（否则下一次拖拽会被当成点击，
   // 观感就是「球突然拖不动了」）。重置我们自己的手势状态并恢复默认光标。
   const resetPointerState = () => {
     pointerDown = null;
     dragging = false;
+    const hadHover = Boolean(hovered);
     hovered = null;
     tooltip.hidden = true;
     if (typeof window !== 'undefined') mount.style.cursor = 'grab';
+    if (hadHover && !selectedId) refreshAfterVisibilityChange();
   };
   // 注意：不能在 window 的 capture 阶段监听 pointerup 去重置 —— 那会先于 mount 上的点击判定执行，
   // 把 pointerDown 提前清掉，导致「点节点打开详情」失效（别加回去）。
@@ -1133,10 +1197,12 @@ export function createGraphView({ mount, labelLayer, onNodeClick, onBackgroundCl
   function setSelected(id) {
     const had = Boolean(selectedId);
     selectedId = id || null;
+    // 选中会把该页面的全部原始关系（含默认隐藏的单向边）加入可见集；取消选中再收回。
+    const changed = syncVisibleLinks();
     if (had && !selectedId) {
       // 取消选中 → 回到默认远景并恢复自转
       resetView(!reducedMotion);
-      applyVisualState();
+      applyVisualState({ tween: !changed });
       return;
     }
     if (selectedId) {
@@ -1146,7 +1212,20 @@ export function createGraphView({ mount, labelLayer, onNodeClick, onBackgroundCl
       rotate = rotatePreferred && dim === 3 && !isolated;
       controls.autoRotate = rotate;
     }
-    applyVisualState();
+    applyVisualState({ tween: !changed });
+  }
+
+  /**
+   * 「全部关系」开关：true = 画全部无向线（双向互链仍是一条线）；false = 只画默认主干。
+   * @param {boolean} on
+   * @returns {boolean}
+   */
+  function setShowAll(on) {
+    const next = Boolean(on);
+    if (next === showAllPairs) return showAllPairs;
+    showAllPairs = next;
+    refreshAfterVisibilityChange();
+    return showAllPairs;
   }
 
   function setLit(ids) {
@@ -1211,6 +1290,7 @@ export function createGraphView({ mount, labelLayer, onNodeClick, onBackgroundCl
     setSelected,
     setLit,
     setIsolated,
+    setShowAll,
     focusNode,
     fitNodes,
     resetView,
@@ -1218,7 +1298,16 @@ export function createGraphView({ mount, labelLayer, onNodeClick, onBackgroundCl
     dimmedCount,
     destroy,
     get nodes() { return nodes; },
+    /** 当前可见的无向线（默认主干 + 焦点展开；「全部关系」时为全量）。 */
     get links() { return links; },
+    /** 全量无向对（双向互链已合并），每条带 weight / backbone / mutual。 */
+    get pairs() { return allPairs; },
+    get pairCount() { return allPairs.length; },
+    /** 原始有向边数（graph.edges 的长度；等于顶部「连线」统计口径）。 */
+    get edgeCount() { return allEdges.length; },
+    get backboneCount() { return allPairs.filter((pair) => pair.backbone).length; },
+    get hiddenPairCount() { return allPairs.filter((pair) => !pair.backbone).length; },
+    get showAll() { return showAllPairs; },
     get nodeCount() { return nodes.length; },
     get labelCount() { return labelEls.size; },
     get is2D() { return dim === 2; },

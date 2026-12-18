@@ -68,12 +68,12 @@
 
   <main class="stage">
     <div id="graph" class="graph" role="application" tabindex="0"
-         aria-label="知识星图：节点是知识页，连线是页面之间的引用。方向键遍历节点，Enter 打开详情。"
+         aria-label="知识星图：节点是知识页，连线是页面之间的引用。默认只显示主干连线（亮线为双向互链，暗线为单向），可按工具栏「全部关系」查看全量；选中页面会展开它的全部关系。方向键遍历节点，Enter 打开详情。"
          aria-describedby="graph-help" aria-owns="a11y-node-list">
       <div id="graph-mount" class="graph-mount"></div>
       <ul id="a11y-node-list" class="sr-only" aria-label="知识页列表"></ul>
     </div>
-    <p id="graph-help" class="sr-only">焦点在星图上时，用方向键在知识页之间移动，按 Enter 打开详情，Esc 关闭。也可以按 Tab 进入知识页列表逐项浏览。</p>
+    <p id="graph-help" class="sr-only">焦点在星图上时，用方向键在知识页之间移动，按 Enter 打开详情，Esc 关闭。也可以按 Tab 进入知识页列表逐项浏览。连线默认显示主干（亮线为互链、暗线为单向），可按工具栏「全部关系」查看全部；选中或悬停页面会临时展开它的全部关系。</p>
     <p id="graph-status" class="sr-only" role="status" aria-live="polite"></p>
     <div id="labels" class="labels" aria-hidden="true"></div>
 
@@ -159,6 +159,8 @@
           <button class="tool" type="button" data-dim="2" aria-pressed="false">2D</button>
         </span>
         <button class="tool" type="button" data-act="labels" aria-pressed="true">标签</button>
+        <button class="tool" type="button" data-act="links" aria-pressed="false"
+                title="默认只显示主干连线（亮线=双向互链，暗线=单向弱边）；按下显示全部关系；选中或悬停页面会临时展开它的全部关系">全部关系</button>
         <span class="palette-wrap">
           <button class="tool tool-palette" type="button" data-act="palette" data-palette="a"
                   aria-haspopup="menu" aria-expanded="false" aria-controls="palette-menu"
