@@ -5,7 +5,7 @@
 </div>
 
 <div align="center">
-  <a href="https://github.com/Real-WangLe/dsh-WikiBrain"><img alt="version" src="https://img.shields.io/badge/version-0.1.2-2ea44f?style=for-the-badge" /></a>
+  <a href="https://github.com/Real-WangLe/dsh-WikiBrain"><img alt="version" src="https://img.shields.io/badge/version-0.1.3-2ea44f?style=for-the-badge" /></a>
   <a href="LICENSE"><img alt="license" src="https://img.shields.io/badge/license-MIT-3DA639?style=for-the-badge" /></a>
   <img alt="DSH plugin" src="https://img.shields.io/badge/DSH-plugin-4B8BBE?style=for-the-badge" />
   <img alt="node" src="https://img.shields.io/badge/node-%E2%89%A522.13-339933?style=for-the-badge&logo=node.js&logoColor=white" />
@@ -185,7 +185,7 @@ node test/e2e/real.mjs   # real-stack e2e: real host + real API (only the LLM is
 npm run eval             # prompt evaluation (5 suites / 60 cases; set WIKI_BRAIN_EVAL_BASE_URL for the endpoint)
 ```
 
-Status (2026-12-18, self-tested locally): unit **582/582**, fixture e2e **41/41**, real-stack e2e **10/10**, **mock eval 60/60**.
+Status (2026-12-19, self-tested locally): unit **582/582**, fixture e2e **41/41**, real-stack e2e **10/10**, **mock eval 60/60**.
 GitHub Actions (`.github/workflows/tests.yml`) runs the unit tests on push / PR; the badge reflects the real status.
 (The real-stack e2e flows and the example-base check need a sample knowledge base as input — drop one into
 `examples/sample-kb` to run them.)
